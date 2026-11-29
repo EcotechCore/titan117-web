@@ -49,7 +49,7 @@ export default function JoinPage() {
     body = (
       <>
         <h1 className="text-3xl font-medium">You&apos;re already in {info.team}</h1>
-        <Link href="/team" className="mt-4 inline-block underline decoration-[#ff6347] underline-offset-4">
+        <Link href="/team" className="mt-4 inline-block underline decoration-accent underline-offset-4">
           Open your teams
         </Link>
       </>
@@ -84,9 +84,9 @@ export default function JoinPage() {
             required
           />
         </label>
-        <button className="mt-4 h-11 rounded-[10px] bg-[#ff6347] px-5 font-medium text-white hover:bg-[#c2361f]">Join the team</button>
+        <button className="mt-4 h-11 rounded-[10px] bg-grad px-5 font-medium text-white hover:brightness-[1.06]">Join the team</button>
         {error && (
-          <p role="alert" className="mt-3 text-sm text-[#c2361f]">
+          <p role="alert" className="mt-3 text-sm text-danger">
             {error}
           </p>
         )}

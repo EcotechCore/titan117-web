@@ -94,7 +94,7 @@ function Account() {
       <header className="flex items-center justify-between border-b border-[#e6e6e6] px-4 py-5 sm:px-10 dark:border-[#262626]">
         <span className="font-semibold tracking-[.04em]">TITAN117</span>
         <nav className="flex items-center gap-5 text-sm">
-          <Link href="/team" className="underline decoration-[#ff6347] underline-offset-4">
+          <Link href="/team" className="underline decoration-accent underline-offset-4">
             Team
           </Link>
           <UserButton />
@@ -103,9 +103,9 @@ function Account() {
 
       <section className="border-b border-[#e6e6e6] px-4 py-12 sm:px-10 dark:border-[#262626]">
         <h1 className="text-4xl font-medium tracking-tight">Your account</h1>
-        {notice && <p className="mt-4 rounded-lg bg-[#ffece8] px-4 py-3 text-[#c2361f] dark:bg-[#2e1310]">{notice}</p>}
+        {notice && <p className="mt-4 rounded-lg bg-accent-soft px-4 py-3 text-accent-deep dark:bg-accent-soft-dark">{notice}</p>}
         {error && (
-          <p role="alert" className="mt-4 rounded-lg border border-[#ff6347] px-4 py-3">
+          <p role="alert" className="mt-4 rounded-lg border border-danger px-4 py-3">
             {error}
           </p>
         )}
@@ -129,7 +129,7 @@ function Account() {
           <Stat label="Billing" value={summary.hasBilling ? "Stripe" : "None yet"}>
             {summary.hasBilling ? (
               <button
-                className="underline decoration-[#ff6347] underline-offset-4"
+                className="underline decoration-accent underline-offset-4"
                 disabled={busy !== null}
                 onClick={() => go("portal", () => portal({}))}
               >
@@ -192,7 +192,7 @@ function Account() {
                   </label>
                 )}
                 <button
-                  className="mt-auto h-11 rounded-[10px] bg-[#ff6347] font-medium text-white hover:bg-[#c2361f] disabled:opacity-60"
+                  className="mt-auto h-11 rounded-[10px] bg-grad font-medium text-white hover:brightness-[1.06] disabled:opacity-60"
                   disabled={busy !== null}
                   onClick={() => go(id, () => checkout({ plan: id, interval, ...(PLANS[id].perSeat ? { seats: seats[id] } : {}) }))}
                 >
@@ -212,7 +212,7 @@ function Account() {
             {TOPUPS.map((t) => (
               <button
                 key={t.id}
-                className="h-11 rounded-[10px] border border-[#e6e6e6] px-4 hover:border-[#ff6347] disabled:opacity-60 dark:border-[#262626]"
+                className="h-11 rounded-[10px] border border-[#e6e6e6] px-4 hover:border-accent disabled:opacity-60 dark:border-[#262626]"
                 disabled={busy !== null}
                 onClick={() => go(t.id, () => topUp({ pack: t.id }))}
               >
@@ -244,7 +244,7 @@ function Account() {
                   </span>
                 </span>
                 <button
-                  className="underline decoration-[#ff6347] underline-offset-4"
+                  className="underline decoration-accent underline-offset-4"
                   onClick={() => {
                     if (window.confirm(`Sign out ${d.name}? The app there locks until someone signs in again.`))
                       void revoke({ deviceId: d.id });
@@ -270,7 +270,7 @@ function Account() {
                   {REASONS[h.reason] ?? h.reason}
                   <span className="ml-2 text-[#6b6b6b]">{date(h.at)}</span>
                 </span>
-                <span className={`font-mono ${h.amount > 0 ? "text-[#c2361f]" : ""}`}>
+                <span className={`font-mono ${h.amount > 0 ? "text-accent-deep" : ""}`}>
                   {h.amount > 0 ? "+" : ""}
                   {h.amount.toLocaleString()}
                 </span>
@@ -284,13 +284,13 @@ function Account() {
         <h2 className="text-2xl font-medium">Delete account</h2>
         {deletion?.deleteAfter ? (
           <>
-            <p className="mt-4 rounded-lg bg-[#ffece8] px-4 py-3 text-[#c2361f] dark:bg-[#2e1310]">
+            <p className="mt-4 rounded-lg bg-accent-soft px-4 py-3 text-accent-deep dark:bg-accent-soft-dark">
               Your account will be deleted on {date(deletion.deleteAfter)}, with its plan, credits and devices. Your plan
               won&apos;t renew; it works until the end of the period you paid for. Invoices stay with Stripe, as the law
               requires. Your files on your computers are never touched.
             </p>
             <button
-              className="mt-4 h-11 rounded-[10px] bg-[#ff6347] px-4 font-medium text-white hover:bg-[#c2361f] disabled:opacity-60"
+              className="mt-4 h-11 rounded-[10px] bg-grad px-4 font-medium text-white hover:brightness-[1.06] disabled:opacity-60"
               disabled={busy !== null}
               onClick={() => go("cancel-deletion", async () => (await cancelDeletion({}), { url: "" }))}
             >
@@ -304,7 +304,7 @@ function Account() {
               unused credits are lost and nothing is refunded. Your files on your computers are never touched.
             </p>
             <button
-              className="mt-4 h-11 rounded-[10px] border border-[#e6e6e6] px-4 hover:border-[#ff6347] disabled:opacity-60 dark:border-[#262626]"
+              className="mt-4 h-11 rounded-[10px] border border-[#e6e6e6] px-4 hover:border-accent disabled:opacity-60 dark:border-[#262626]"
               disabled={busy !== null}
               onClick={() => {
                 if (window.confirm("Delete your Titan117 account in 30 days? Your plan stops renewing now."))

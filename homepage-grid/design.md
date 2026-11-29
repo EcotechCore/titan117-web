@@ -1,6 +1,8 @@
 # design.md · Titan117 website
 
-Version 1.0 · 7 Nov 2026
+Version 1.1 · 29 Nov 2026
+
+> **29 Nov 2026 (decisions §69):** the built site (`apps/web`) uses the desktop's **Azure** accent instead of tomato: `--grad` `linear-gradient(135deg, #5b9dff 0%, #3a86ff 50%, #2fb4f0 100%)`, `--accent` `#2f7cf6`, `--accent-deep` `#1a5fd0`, `--accent-soft` `#f1f7ff` (dark `#0f1e36`), dark bands over `#0b1220`. Where this file says tomato, read the accent. The tomato values stay commented in `site.css`. Titan's eyes stay tomato.
 
 The design system of the Titan117 website, written from the finished site in `homepage-grid/` (decisions §18). Every new page follows it. The desktop app keeps its own rules in [`docs/notes/design.md`](../docs/notes/design.md) §8; the app *window* shown on the website follows §7 below.
 
@@ -30,9 +32,9 @@ Tokens live on `:root` in `styles.css`; dark mode redefines them under `:root[da
 | `--tile` | `#f4f4f5` | `#161618` | Hover panels, icon tiles, cards on hover (the app sidebar's gray) |
 | `--tile-dots` | `#d4d4d8` | `#34343a` | Dot grids inside tiles |
 | `--dots` | `#c4c4c4` | `#3d3d3d` | Hero and closing dot grids |
-| `--accent` | `#ff6347` | same | Tomato: the brand colour. Change it here to rebrand the whole site |
-| `--accent-deep` | `#c2361f` | — | Tomato text on white (labels, numbers) |
-| `--accent-soft` | `#ffece8` | `#2e1310` | Tomato tints (tips, icon tiles) |
+| `--accent` | `#2f7cf6` (tomato was `#ff6347`) | same | The brand colour. Change it here to rebrand the whole site |
+| `--accent-deep` | `#1a5fd0` (was `#c2361f`) | — | Accent text on white (labels, numbers) |
+| `--accent-soft` | `#f1f7ff` (was `#ffece8`) | `#0f1e36` (was `#2e1310`) | Accent tints (tips, icon tiles) |
 
 **Agent colours** (eyes, dots, dropdown icons): Titan `#ff6347`, Folder agent `#2f6fed`, Recorder `#14a37f`, Web watcher `#8b5cf6`, App builder `#f6a825`, Code builder `#0db5ed`, QA `#2a9a30`, Marketing `#ec4899`, SEO `#7c3aed`, Promo video `#e24b4a`. Used only for an agent's own eyes, dot or icon, never for text blocks.
 

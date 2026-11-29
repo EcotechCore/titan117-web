@@ -10,7 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/remote",
     display: "standalone",
     background_color: "#ffffff",
-    theme_color: "#ff6347",
+    theme_color: "#2f7cf6", // tomato was #ff6347
     icons: [{ src: "/app-icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }],
   };
 }

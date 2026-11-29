@@ -31,8 +31,8 @@ import { useEffect, useState } from "react";
 
 const line = "border-[#e6e6e6] dark:border-[#262626]";
 const muted = "text-[#6b6b6b]";
-const button = "h-10 rounded-[10px] bg-[#ff6347] px-4 font-medium text-white hover:bg-[#c2361f] disabled:opacity-60";
-const quiet = "underline decoration-[#ff6347] underline-offset-4 disabled:opacity-60";
+const button = "h-10 rounded-[10px] bg-grad px-4 font-medium text-white hover:brightness-[1.06] disabled:opacity-60";
+const quiet = "underline decoration-accent underline-offset-4 disabled:opacity-60";
 const field = `h-10 rounded-md border ${line} bg-white px-3 dark:bg-[#0b0b0b]`;
 
 const when = (ms: number) => new Date(ms).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -86,7 +86,7 @@ export default function TeamPage() {
               <button
                 key={t.id}
                 onClick={() => setPicked(t.id)}
-                className={`rounded-md border px-3 py-1.5 text-sm ${t.id === teamId ? "border-[#ff6347] font-medium" : line}`}
+                className={`rounded-md border px-3 py-1.5 text-sm ${t.id === teamId ? "border-accent font-medium" : line}`}
               >
                 {t.name}
               </button>
@@ -141,7 +141,7 @@ function CreateTeam({ onMade, first }: { onMade: (id: Id<"teams">) => void; firs
         </label>
         <button className={button}>Make the team</button>
       </form>
-      {error && <p role="alert" className="mt-3 text-sm text-[#c2361f]">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
     </section>
   );
 }
@@ -177,7 +177,7 @@ function Team({ teamId, onGone }: { teamId: Id<"teams">; onGone: () => void }) {
           </p>
         </div>
         {error && (
-          <p role="alert" className="mt-4 rounded-lg border border-[#ff6347] px-4 py-3">
+          <p role="alert" className="mt-4 rounded-lg border border-danger px-4 py-3">
             {error}
           </p>
         )}
@@ -190,7 +190,7 @@ function Team({ teamId, onGone }: { teamId: Id<"teams">; onGone: () => void }) {
                 <span>
                   <span className="font-medium">{m.name}</span>
                   {m.me && <span className={muted}> (you)</span>}
-                  {!m.covered && <span className="ml-2 text-[#c2361f]">no seat: the app locks for them until one is free</span>}
+                  {!m.covered && <span className="ml-2 text-accent-deep">no seat: the app locks for them until one is free</span>}
                 </span>
                 <span className="flex items-center gap-4">
                   {m.role === "owner" || m.me || choices.length < 2 ? (
@@ -338,7 +338,7 @@ function Invites({
         </button>
       </div>
       {link && (
-        <p className="mt-4 flex flex-wrap items-center gap-3 rounded-lg bg-[#ffece8] px-4 py-3 text-sm dark:bg-[#2e1310]">
+        <p className="mt-4 flex flex-wrap items-center gap-3 rounded-lg bg-accent-soft px-4 py-3 text-sm dark:bg-accent-soft-dark">
           <code className="break-all">{link}</code>
           <button className={quiet} onClick={() => void navigator.clipboard.writeText(link)}>
             Copy
@@ -433,7 +433,7 @@ function Brand({
           Preview
         </span>
       </div>
-      {(problem || logoProblem) && <p className="mt-3 text-sm text-[#c2361f]">{problem ?? logoProblem}</p>}
+      {(problem || logoProblem) && <p className="mt-3 text-sm text-accent-deep">{problem ?? logoProblem}</p>}
       <div className="mt-4 flex gap-4">
         <button
           className={button}

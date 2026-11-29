@@ -111,7 +111,7 @@ export default function Pair() {
       ) : step === "code" && !refused ? (
         <>
           <h1 className="text-2xl font-medium">Check the code on your laptop</h1>
-          <p className="font-mono text-4xl tracking-[.12em] text-[#c2361f]">{code}</p>
+          <p className="font-mono text-4xl tracking-[.12em] text-accent-deep">{code}</p>
           <p className="text-[#6b6b6b]">
             {link.laptopName} shows a code too. If it&apos;s the same, click Allow there. If it isn&apos;t, click Don&apos;t
             allow.
@@ -123,7 +123,7 @@ export default function Pair() {
           <p className="text-[#6b6b6b]">Only this browser and your laptop can read what you send each other.</p>
           <Link
             href="/remote"
-            className="flex h-11 items-center justify-center rounded-[10px] bg-[#ff6347] font-medium text-white hover:bg-[#c2361f]"
+            className="flex h-11 items-center justify-center rounded-[10px] bg-grad font-medium text-white hover:brightness-[1.06]"
           >
             Open Remote control
           </Link>
@@ -141,17 +141,17 @@ export default function Pair() {
             confirm with your second factor.
           </p>
           {step === "error" && (
-            <p className="text-[#c2361f]" role="alert">
+            <p className="text-danger" role="alert">
               That didn&apos;t work. Your account needs two-factor sign-in, and the link works once for five minutes.
             </p>
           )}
           {step === "limit" && (
-            <p className="text-[#c2361f]" role="alert">
+            <p className="text-danger" role="alert">
               Your plan&apos;s devices are all paired. Remove one on the laptop first.
             </p>
           )}
           <button
-            className="h-11 rounded-[10px] bg-[#ff6347] font-medium text-white hover:bg-[#c2361f] disabled:opacity-60"
+            className="h-11 rounded-[10px] bg-grad font-medium text-white hover:brightness-[1.06] disabled:opacity-60"
             disabled={step === "working" || !isAuthenticated}
             onClick={() => void pair()}
           >

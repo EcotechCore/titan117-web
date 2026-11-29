@@ -148,6 +148,8 @@ const io = new IntersectionObserver((entries) => entries.forEach((e) => {
   if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
 }), { threshold: 0.12 });
 $$(".rv").forEach((el) => io.observe(el));
+/* Some cards are drawn after this file runs (home.js: the agents); they're handed here to be revealed too. */
+window.TitanReveal = (els) => els.forEach((el) => io.observe(el));
 
 /* count-up numbers */
 const countIO = new IntersectionObserver((entries) => entries.forEach((e) => {
