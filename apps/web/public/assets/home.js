@@ -204,6 +204,8 @@ $("#agent-grid").innerHTML = agents.map(([i, n, tag, d], k) => `
     <div><span class="eyebrow">${tag}</span><h3>${n}</h3></div>
     <p>${d}</p>
   </a>`).join("");
+/* The cards came after site.js set up the reveal, so they're observed here or they'd stay hidden. */
+window.TitanReveal?.($$("#agent-grid .rv"));
 
 /* ---------- industries ---------- */
 const industries = [
