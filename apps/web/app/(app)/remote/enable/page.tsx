@@ -72,17 +72,17 @@ function Enable() {
             To make sure it&apos;s you, confirm with your second factor (a passkey or an authenticator app).
           </p>
           {status === "error" && (
-            <p className="text-[#c2361f]" role="alert">
+            <p className="text-danger" role="alert">
               That didn&apos;t work. Your account needs two-factor sign-in switched on (in your profile), then try again.
             </p>
           )}
           {status === "plan" && (
-            <p className="text-[#c2361f]" role="alert">
+            <p className="text-danger" role="alert">
               Remote control needs an active plan.
             </p>
           )}
           <button
-            className="h-11 rounded-[10px] bg-[#ff6347] font-medium text-white hover:bg-[#c2361f] disabled:opacity-60"
+            className="h-11 rounded-[10px] bg-grad font-medium text-white hover:brightness-[1.06] disabled:opacity-60"
             disabled={status === "working"}
             onClick={() => void go()}
           >

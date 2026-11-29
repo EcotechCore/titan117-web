@@ -287,7 +287,7 @@ export default function Remote() {
     <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-6 px-4 py-10">
       <header className="flex items-center justify-between">
         <p className="font-semibold tracking-[.04em]">TITAN117</p>
-        <Link href="/account" className="text-sm text-[#6b6b6b] hover:text-[#c2361f]">
+        <Link href="/account" className="text-sm text-[#6b6b6b] hover:text-accent-deep">
           Account
         </Link>
       </header>
@@ -311,7 +311,7 @@ export default function Remote() {
                   <button
                     key={l.id}
                     onClick={() => setChosen(l.publicKey)}
-                    className={`h-9 rounded-[8px] border px-3 text-sm ${l.publicKey === current?.publicKey ? "border-[#ff6347] bg-[#ffece8]" : "border-[#e6e6e6]"}`}
+                    className={`h-9 rounded-[8px] border px-3 text-sm ${l.publicKey === current?.publicKey ? "border-accent bg-accent-soft" : "border-[#e6e6e6]"}`}
                   >
                     {l.name}
                   </button>
@@ -341,11 +341,11 @@ export default function Remote() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Summarise this week's invoices and draft a reminder for the late ones"
-              className="rounded-[10px] border border-[#e6e6e6] p-3 focus:border-[#ff6347] focus:outline-none"
+              className="rounded-[10px] border border-[#e6e6e6] p-3 focus:border-accent focus:outline-none"
             />
             <div className="flex flex-wrap items-center gap-3">
               <button
-                className="h-11 rounded-[10px] bg-[#ff6347] px-5 font-medium text-white hover:bg-[#c2361f] disabled:opacity-60"
+                className="h-11 rounded-[10px] bg-grad px-5 font-medium text-white hover:brightness-[1.06] disabled:opacity-60"
                 disabled={busy || !text.trim()}
                 onClick={() => {
                   void command({ type: "task.start", text: text.trim() });
@@ -354,7 +354,7 @@ export default function Remote() {
               >
                 Start on {current?.name ?? "laptop"}
               </button>
-              <label className="cursor-pointer text-sm text-[#6b6b6b] hover:text-[#c2361f]">
+              <label className="cursor-pointer text-sm text-[#6b6b6b] hover:text-accent-deep">
                 Send a file
                 <input
                   type="file"
@@ -368,7 +368,7 @@ export default function Remote() {
               </label>
             </div>
             {(problem || state.problems[0]) && (
-              <p className="text-sm text-[#c2361f]" role="alert">
+              <p className="text-sm text-danger" role="alert">
                 {problem ?? state.problems[0]}
               </p>
             )}
@@ -385,7 +385,7 @@ export default function Remote() {
                     <p className="text-sm text-[#6b6b6b]">Too large to send here, still on the laptop: {p.left.join(", ")}</p>
                   )}
                   <button
-                    className="h-9 self-start rounded-[8px] bg-[#ff6347] px-4 text-sm font-medium text-white hover:bg-[#c2361f]"
+                    className="h-9 self-start rounded-[8px] bg-grad px-4 text-sm font-medium text-white hover:brightness-[1.06]"
                     onClick={() => void sharePost(p).then(setProblem)}
                   >
                     Share{p.files.length ? ` with ${p.files.length} picture${p.files.length > 1 ? "s" : ""}` : ""}
@@ -399,19 +399,19 @@ export default function Remote() {
             <section className="flex flex-col gap-2">
               <h2 className="text-lg font-medium">Needs you</h2>
               {state.approvals.map((a) => (
-                <div key={a.id} className="flex flex-col gap-3 rounded-xl border border-[#ff6347] p-4">
+                <div key={a.id} className="flex flex-col gap-3 rounded-xl border border-accent p-4">
                   <p>{a.summary}</p>
                   {a.laptopOnly && a.secondFactor ? (
                     <div className="flex flex-wrap gap-2">
                       <button
-                        className="h-9 rounded-[8px] bg-[#ff6347] px-4 text-sm font-medium text-white hover:bg-[#c2361f]"
+                        className="h-9 rounded-[8px] bg-grad px-4 text-sm font-medium text-white hover:brightness-[1.06]"
                         disabled={busy}
                         onClick={() => void answerWithSecondFactor(a.id, "approve")}
                       >
                         Approve with your second factor
                       </button>
                       <button
-                        className="h-9 rounded-[8px] border border-[#e6e6e6] px-4 text-sm hover:border-[#ff6347]"
+                        className="h-9 rounded-[8px] border border-[#e6e6e6] px-4 text-sm hover:border-accent"
                         disabled={busy}
                         onClick={() => void answerWithSecondFactor(a.id, "deny")}
                       >
@@ -423,14 +423,14 @@ export default function Remote() {
                   ) : (
                     <div className="flex gap-2">
                       <button
-                        className="h-9 rounded-[8px] bg-[#ff6347] px-4 text-sm font-medium text-white hover:bg-[#c2361f]"
+                        className="h-9 rounded-[8px] bg-grad px-4 text-sm font-medium text-white hover:brightness-[1.06]"
                         disabled={busy}
                         onClick={() => void command({ type: "approval.answer", approvalId: a.id, answer: "approve" })}
                       >
                         Approve
                       </button>
                       <button
-                        className="h-9 rounded-[8px] border border-[#e6e6e6] px-4 text-sm hover:border-[#ff6347]"
+                        className="h-9 rounded-[8px] border border-[#e6e6e6] px-4 text-sm hover:border-accent"
                         disabled={busy}
                         onClick={() => void command({ type: "approval.answer", approvalId: a.id, answer: "deny" })}
                       >
@@ -462,7 +462,7 @@ export default function Remote() {
               {detail.result && <p className="whitespace-pre-wrap rounded-lg bg-[#f5f5f5] p-3">{detail.result}</p>}
               {(detail.task.status === "running" || detail.task.status === "waiting") && (
                 <button
-                  className="h-9 self-start rounded-[8px] border border-[#e6e6e6] px-4 text-sm hover:border-[#ff6347]"
+                  className="h-9 self-start rounded-[8px] border border-[#e6e6e6] px-4 text-sm hover:border-accent"
                   onClick={() => void command({ type: "task.cancel", taskId: detail.task.id })}
                 >
                   Cancel task
@@ -477,7 +477,7 @@ export default function Remote() {
             {state.tasks.map((t) => (
               <button
                 key={t.id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-[#e6e6e6] px-4 py-3 text-left hover:border-[#ff6347]"
+                className="flex items-center justify-between gap-3 rounded-lg border border-[#e6e6e6] px-4 py-3 text-left hover:border-accent"
                 onClick={() => {
                   setOpenTask(t.id);
                   void command({ type: "task.get", taskId: t.id });
@@ -487,7 +487,7 @@ export default function Remote() {
                   <span className="block">{t.title}</span>
                   {t.startedFrom && <span className="block text-xs text-[#6b6b6b]">From {t.startedFrom}</span>}
                 </span>
-                <span className={`text-sm ${t.status === "waiting" ? "text-[#c2361f]" : "text-[#6b6b6b]"}`}>
+                <span className={`text-sm ${t.status === "waiting" ? "text-accent-deep" : "text-[#6b6b6b]"}`}>
                   {STATUS[t.status] ?? t.status}
                 </span>
               </button>
@@ -504,7 +504,7 @@ export default function Remote() {
             needs you&quot;; the details stay encrypted until you open this page.
           </p>
           <button
-            className="h-9 self-start rounded-[8px] border border-[#e6e6e6] px-4 text-sm hover:border-[#ff6347]"
+            className="h-9 self-start rounded-[8px] border border-[#e6e6e6] px-4 text-sm hover:border-accent"
             onClick={() => void enablePush()}
           >
             Turn on notifications
@@ -520,7 +520,7 @@ export default function Remote() {
           own.
         </p>
         <button
-          className="h-9 self-start rounded-[8px] border border-[#e6e6e6] px-4 text-sm hover:border-[#ff6347]"
+          className="h-9 self-start rounded-[8px] border border-[#e6e6e6] px-4 text-sm hover:border-accent"
           onClick={() => {
             if (!window.confirm("Unpair every phone and browser, and unlink your chats?")) return;
             void revokeAll({})

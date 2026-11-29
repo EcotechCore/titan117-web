@@ -101,7 +101,7 @@ function SignIn() {
                   </span>
                 </span>
                 <button
-                  className="h-9 rounded-[8px] border border-[#e5e5e5] px-3 text-sm hover:border-[#ff6347]"
+                  className="h-9 rounded-[8px] border border-[#e5e5e5] px-3 text-sm hover:border-accent"
                   onClick={() => void revoke({ deviceId: d.id })}
                 >
                   Sign out
@@ -110,7 +110,7 @@ function SignIn() {
             ))}
           </ul>
           <button
-            className="h-11 rounded-[10px] bg-[#ff6347] font-medium text-white hover:bg-[#c2361f] disabled:opacity-60"
+            className="h-11 rounded-[10px] bg-grad font-medium text-white hover:brightness-[1.06] disabled:opacity-60"
             onClick={approve}
           >
             Try again
@@ -124,12 +124,12 @@ function SignIn() {
             continue if you just clicked Sign in in the app on this computer.
           </p>
           {status === "error" && (
-            <p role="alert" className="rounded-lg border border-[#ff6347] px-4 py-3 text-sm">
+            <p role="alert" className="rounded-lg border border-danger px-4 py-3 text-sm">
               Something went wrong. Start again from the app.
             </p>
           )}
           <button
-            className="h-11 rounded-[10px] bg-[#ff6347] font-medium text-white hover:bg-[#c2361f] disabled:opacity-60"
+            className="h-11 rounded-[10px] bg-grad font-medium text-white hover:brightness-[1.06] disabled:opacity-60"
             disabled={!ready || status === "working"}
             onClick={approve}
           >

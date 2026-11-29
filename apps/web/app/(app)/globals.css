@@ -5,6 +5,28 @@
   --foreground: #171717;
 }
 
+/* Accent: Azure, the desktop app's gradient (decisions §68), as Tailwind colours
+   (bg-grad, bg-accent, text-accent-deep, bg-accent-soft, text-danger ...). */
+@theme {
+  --color-accent: #2f7cf6;
+  --color-accent-deep: #1a5fd0;
+  --color-accent-soft: #f1f7ff;
+  --color-accent-soft-dark: #0f1e36;
+  --color-danger: #b3261e;
+  /* Tomato (before 29 Nov 2026), kept to switch back:
+  --color-accent: #ff6347;
+  --color-accent-deep: #c2361f;
+  --color-accent-soft: #ffece8;
+  --color-accent-soft-dark: #2e1310;
+  --color-danger: #c2361f;
+  */
+}
+
+@utility bg-grad {
+  background-image: linear-gradient(135deg, #5b9dff 0%, #3a86ff 50%, #2fb4f0 100%);
+  /* Tomato: linear-gradient(135deg, #ff8a73 0%, #ff6347 50%, #c2361f 100%) */
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
