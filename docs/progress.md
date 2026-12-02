@@ -32,6 +32,12 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 2 Dec 2026 · Phase 15: the Remote page linked, replies, and the agent and model
+
+Decisions §70 (details to be confirmed). Account and team pages link to `/remote`; the protocol gains `task.reply`, `choices.get`, `model` in `task.start` and the conversation in a watched task; the Remote page shows the conversation with a Reply box and lets you choose the agent and model. Text stays in the box when sending fails.
+
+- **Checks:** typecheck, lint, all tests (shared 38, Convex 210, web 4). **Seen** in a browser with a temporary copy of the page and a pretend laptop on the real sealing: choosing, starting, reading, replying, and no sideways scroll at 375 px. **Not seen:** a real laptop and Convex (phase 15's check), and the signed-in account page's link.
+
 ### 29 Nov 2026 · The website takes the Azure accent (web)
 
 Decisions §69. The site, shared pages and signed-in pages use the desktop's Azure gradient and blues instead of tomato; the tomato palette stays commented beside each Azure block in `site.css`, `share.css` and `globals.css`. Errors use red `#b3261e`. Titan's eyes stay tomato.
