@@ -22,8 +22,10 @@ import {
   randomId,
   seal,
   type RemoteApproval,
+  type RemoteChoices,
   type RemoteCommand,
   type RemoteEvent,
+  type RemoteLine,
   type RemoteStep,
   type RemoteTask,
   type SealHeader,
@@ -46,14 +48,16 @@ import {
 interface LaptopState {
   tasks: RemoteTask[];
   approvals: RemoteApproval[];
-  details: Record<string, { task: RemoteTask; steps: RemoteStep[]; result: string | null }>;
+  details: Record<string, { task: RemoteTask; steps: RemoteStep[]; result: string | null; talk?: RemoteLine[] }>;
   alerts: string[];
   problems: string[];
   /** Ready posts whose time has come, for the share sheet (decisions §64.13). */
   shares: Extract<RemoteEvent, { type: "share" }>[];
+  /** The laptop's agents and models; null until it answers (older laptops don't). */
+  choices: RemoteChoices | null;
 }
 
-const empty = (): LaptopState => ({ tasks: [], approvals: [], details: {}, alerts: [], problems: [], shares: [] });
+const empty = (): LaptopState => ({ tasks: [], approvals: [], details: {}, alerts: [], problems: [], shares: [], choices: null });
 
 /** Opens the phone's share sheet with the post's text and pictures; copies the text where sharing isn't offered. */
 async function sharePost(post: Extract<RemoteEvent, { type: "share" }>): Promise<string> {
@@ -71,6 +75,13 @@ async function sharePost(post: Extract<RemoteEvent, { type: "share" }>): Promise
     return "Not shared. The text is copied.";
   }
 }
+
+const SOURCES = [
+  ["local", "On the laptop"],
+  ["own", "Your own keys"],
+  ["cloud", "Cloud"],
+] as const;
+
 const STATUS: Record<string, string> = {
   running: "Working",
   waiting: "Needs you",
@@ -117,6 +128,9 @@ export default function Remote() {
   const [chosen, setChosen] = useState<string | null>(null);
   const [openTask, setOpenTask] = useState<string | null>(null);
   const [text, setText] = useState("");
+  const [reply, setReply] = useState("");
+  const [agent, setAgent] = useState("");
+  const [model, setModel] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const seen = useRef(new Set<string>());
@@ -145,10 +159,12 @@ export default function Remote() {
         s.tasks = event.tasks;
         s.approvals = event.approvals;
       } else if (event.type === "task") {
-        s.details = { ...s.details, [event.task.id]: { task: event.task, steps: event.steps, result: event.result } };
+        s.details = { ...s.details, [event.task.id]: { task: event.task, steps: event.steps, result: event.result, talk: event.talk } };
         s.approvals = [...s.approvals.filter((a) => a.taskId !== event.task.id), ...event.approvals];
       } else if (event.type === "share") {
         s.shares = [event, ...s.shares.filter((p) => p.postId !== event.postId)].slice(0, 10);
+      } else if (event.type === "choices") {
+        s.choices = { agents: event.agents, models: event.models, defaultModel: event.defaultModel };
       } else if (event.type === "alert") {
         s.alerts = [event.text, ...s.alerts].slice(0, 5);
       } else if (event.type === "done" && !event.ok) {
@@ -200,14 +216,17 @@ export default function Remote() {
   const state = current?.publicKey ? (states[current.publicKey] ?? empty()) : empty();
 
   const target = current?.trusted && current.publicKey ? current.publicKey : null;
-  async function command(cmd: RemoteCommand) {
-    if (!me || !target) return;
+  /** True once it's on its way to the laptop. */
+  async function command(cmd: RemoteCommand): Promise<boolean> {
+    if (!me || !target) return false;
     setBusy(true);
     setProblem(null);
     try {
       await send(await sealCommand(me, target, cmd));
+      return true;
     } catch (error) {
       setProblem(errorText(error));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -242,12 +261,12 @@ export default function Remote() {
     latestCommand.current = command;
   });
 
-  // Ask for the list when a laptop is first shown.
+  // Ask for the list, and the agents and models, when a laptop is first shown.
   const asked = useRef(new Set<string>());
   useEffect(() => {
     if (target && !asked.current.has(target)) {
       asked.current.add(target);
-      void latestCommand.current({ type: "task.list" });
+      void latestCommand.current({ type: "task.list" }).then(() => latestCommand.current({ type: "choices.get" }));
     }
   }, [target]);
 
@@ -280,6 +299,12 @@ export default function Remote() {
   }
 
   if (isLoading || me === undefined) return <main className="min-h-screen" />;
+
+  const choices = state.choices;
+  // A choice made for one laptop doesn't follow to another that doesn't have it.
+  const chosenAgent = choices?.agents.find((a) => a.id === agent);
+  const chosenModel = chosenAgent?.ownModel ? undefined : choices?.models.find((m) => m.id === model);
+  const defaultName = choices?.models.find((m) => m.id === choices.defaultModel)?.name ?? choices?.defaultModel;
 
   const detail = openTask ? state.details[openTask] : null;
 
@@ -343,13 +368,71 @@ export default function Remote() {
               placeholder="Summarise this week's invoices and draft a reminder for the late ones"
               className="rounded-[10px] border border-[#e6e6e6] p-3 focus:border-accent focus:outline-none"
             />
+            {choices && (
+              <div className="flex flex-wrap gap-3">
+                <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
+                  Agent
+                  <select
+                    value={chosenAgent?.id ?? ""}
+                    onChange={(e) => setAgent(e.target.value)}
+                    className="h-11 w-full rounded-[10px] border border-[#e6e6e6] bg-white px-3 focus:border-accent focus:outline-none"
+                  >
+                    <option value="">Titan</option>
+                    {choices.agents
+                      .filter((a) => a.id !== "titan")
+                      .map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
+                  Model
+                  <select
+                    value={chosenModel?.id ?? ""}
+                    disabled={chosenAgent?.ownModel}
+                    onChange={(e) => setModel(e.target.value)}
+                    className="h-11 w-full rounded-[10px] border border-[#e6e6e6] bg-white px-3 focus:border-accent focus:outline-none disabled:text-[#6b6b6b]"
+                  >
+                    <option value="">
+                      {chosenAgent?.ownModel
+                        ? "The agent's own model"
+                        : defaultName
+                          ? `Laptop's default (${defaultName})`
+                          : "Choose a model"}
+                    </option>
+                    {SOURCES.map(([source, label]) => {
+                      const models = choices.models.filter((m) => m.source === source);
+                      return (
+                        models.length > 0 && (
+                          <optgroup key={source} label={label}>
+                            {models.map((m) => (
+                              <option key={m.id} value={m.id}>
+                                {m.name}
+                              </option>
+                            ))}
+                          </optgroup>
+                        )
+                      );
+                    })}
+                  </select>
+                </label>
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-3">
               <button
                 className="h-11 rounded-[10px] bg-grad px-5 font-medium text-white hover:brightness-[1.06] disabled:opacity-60"
                 disabled={busy || !text.trim()}
                 onClick={() => {
-                  void command({ type: "task.start", text: text.trim() });
-                  setText("");
+                  void command({
+                    type: "task.start",
+                    text: text.trim(),
+                    ...(chosenAgent ? { agent: chosenAgent.id } : {}),
+                    ...(chosenModel ? { model: chosenModel.id } : {}),
+                  }).then((sent) => {
+                    if (sent) setText("");
+                  });
                 }}
               >
                 Start on {current?.name ?? "laptop"}
@@ -459,7 +542,51 @@ export default function Remote() {
                   </li>
                 ))}
               </ol>
-              {detail.result && <p className="whitespace-pre-wrap rounded-lg bg-[#f5f5f5] p-3">{detail.result}</p>}
+              {detail.talk
+                ? detail.talk.map((line, i) => (
+                    <p
+                      key={i}
+                      className={`whitespace-pre-wrap rounded-lg p-3 ${line.from === "you" ? "ml-8 bg-accent-soft" : "bg-[#f5f5f5]"}`}
+                    >
+                      <span className="block text-xs text-[#6b6b6b]">{line.from === "you" ? "You" : (detail.task.agent ?? "Titan")}</span>
+                      {line.text}
+                    </p>
+                  ))
+                : detail.result && <p className="whitespace-pre-wrap rounded-lg bg-[#f5f5f5] p-3">{detail.result}</p>}
+              {/* A laptop that takes replies sends the conversation; an older one would drop the reply unread. */}
+              {detail.talk && detail.task.status !== "running" && detail.task.status !== "waiting" && (
+                <form
+                  className="flex flex-col gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const words = reply.trim();
+                    if (words)
+                      void command({ type: "task.reply", taskId: detail.task.id, text: words }).then((sent) => {
+                        if (sent) setReply("");
+                      });
+                  }}
+                >
+                  <label htmlFor="reply" className="text-sm font-medium">
+                    Reply
+                  </label>
+                  <textarea
+                    id="reply"
+                    rows={2}
+                    maxLength={20_000}
+                    value={reply}
+                    onChange={(e) => setReply(e.target.value)}
+                    placeholder="Make it shorter and add the totals"
+                    className="rounded-[10px] border border-[#e6e6e6] p-3 focus:border-accent focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="h-9 self-start rounded-[8px] bg-grad px-4 text-sm font-medium text-white hover:brightness-[1.06] disabled:opacity-60"
+                    disabled={busy || !reply.trim()}
+                  >
+                    Send reply
+                  </button>
+                </form>
+              )}
               {(detail.task.status === "running" || detail.task.status === "waiting") && (
                 <button
                   className="h-9 self-start rounded-[8px] border border-[#e6e6e6] px-4 text-sm hover:border-accent"
@@ -480,6 +607,7 @@ export default function Remote() {
                 className="flex items-center justify-between gap-3 rounded-lg border border-[#e6e6e6] px-4 py-3 text-left hover:border-accent"
                 onClick={() => {
                   setOpenTask(t.id);
+                  setReply("");
                   void command({ type: "task.get", taskId: t.id });
                 }}
               >

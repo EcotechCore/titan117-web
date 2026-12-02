@@ -94,6 +94,9 @@ function Account() {
       <header className="flex items-center justify-between border-b border-[#e6e6e6] px-4 py-5 sm:px-10 dark:border-[#262626]">
         <span className="font-semibold tracking-[.04em]">TITAN117</span>
         <nav className="flex items-center gap-5 text-sm">
+          <Link href="/remote" className="underline decoration-accent underline-offset-4">
+            Remote control
+          </Link>
           <Link href="/team" className="underline decoration-accent underline-offset-4">
             Team
           </Link>

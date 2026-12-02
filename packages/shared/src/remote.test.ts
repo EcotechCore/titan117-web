@@ -92,17 +92,26 @@ describe("commands", () => {
   it("accepts every known type and refuses others", () => {
     const samples: Record<(typeof REMOTE_COMMAND_TYPES)[number], unknown> = {
       "task.start": { type: "task.start", text: "Summarise my inbox" },
+      "task.reply": { type: "task.reply", taskId: "t_1", text: "Shorter, please" },
       "task.list": { type: "task.list" },
       "task.get": { type: "task.get", taskId: "t_1" },
       "approval.answer": { type: "approval.answer", approvalId: "a_1", answer: "approve" },
       "task.cancel": { type: "task.cancel", taskId: "t_1" },
       "file.add": { type: "file.add", name: "notes.txt", data: "aGk=" },
+      "choices.get": { type: "choices.get" },
     };
     for (const type of REMOTE_COMMAND_TYPES) expect(parseCommand(samples[type])).not.toBeNull();
     expect(parseCommand({ type: "shell.run", command: "dir" })).toBeNull();
     expect(parseCommand({ type: "approval.answer", approvalId: "a_1", answer: "always" })).toBeNull();
     expect(parseCommand({ type: "task.get", taskId: "../x" })).toBeNull();
     expect(parseCommand({ type: "task.start", text: "" })).toBeNull();
+    const chosen = { type: "task.start", text: "hi", agent: "seo-agent", model: "openrouter:anthropic/claude-haiku-5.5:free" };
+    expect(parseCommand(chosen)).toEqual(chosen);
+    expect(parseCommand({ ...chosen, model: "no prefix" })).toBeNull();
+    expect(parseCommand({ ...chosen, agent: "../x" })).toBeNull();
+    expect(parseCommand({ type: "task.reply", taskId: "t_1", text: "" })).toBeNull();
+    expect(parseCommand({ type: "task.reply", taskId: "../x", text: "hi" })).toBeNull();
+    expect(parseCommand({ type: "task.reply", taskId: "t_1", text: "x".repeat(20_001) })).toBeNull();
   });
 
   it("refuses expired envelopes and other protocol versions", () => {
