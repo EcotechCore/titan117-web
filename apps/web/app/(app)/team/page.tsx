@@ -67,6 +67,9 @@ export default function TeamPage() {
       <header className={`flex items-center justify-between border-b ${line} px-4 py-5 sm:px-10`}>
         <span className="font-semibold tracking-[.04em]">TITAN117</span>
         <nav className="flex items-center gap-5 text-sm">
+          <Link href="/remote" className={quiet}>
+            Remote control
+          </Link>
           <Link href="/account" className={quiet}>
             Account
           </Link>
