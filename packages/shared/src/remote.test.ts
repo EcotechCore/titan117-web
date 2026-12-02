@@ -92,6 +92,7 @@ describe("commands", () => {
   it("accepts every known type and refuses others", () => {
     const samples: Record<(typeof REMOTE_COMMAND_TYPES)[number], unknown> = {
       "task.start": { type: "task.start", text: "Summarise my inbox" },
+      "task.reply": { type: "task.reply", taskId: "t_1", text: "Shorter, please" },
       "task.list": { type: "task.list" },
       "task.get": { type: "task.get", taskId: "t_1" },
       "approval.answer": { type: "approval.answer", approvalId: "a_1", answer: "approve" },
@@ -103,6 +104,9 @@ describe("commands", () => {
     expect(parseCommand({ type: "approval.answer", approvalId: "a_1", answer: "always" })).toBeNull();
     expect(parseCommand({ type: "task.get", taskId: "../x" })).toBeNull();
     expect(parseCommand({ type: "task.start", text: "" })).toBeNull();
+    expect(parseCommand({ type: "task.reply", taskId: "t_1", text: "" })).toBeNull();
+    expect(parseCommand({ type: "task.reply", taskId: "../x", text: "hi" })).toBeNull();
+    expect(parseCommand({ type: "task.reply", taskId: "t_1", text: "x".repeat(20_001) })).toBeNull();
   });
 
   it("refuses expired envelopes and other protocol versions", () => {

@@ -24,6 +24,7 @@ import {
   type RemoteApproval,
   type RemoteCommand,
   type RemoteEvent,
+  type RemoteLine,
   type RemoteStep,
   type RemoteTask,
   type SealHeader,
@@ -46,7 +47,7 @@ import {
 interface LaptopState {
   tasks: RemoteTask[];
   approvals: RemoteApproval[];
-  details: Record<string, { task: RemoteTask; steps: RemoteStep[]; result: string | null }>;
+  details: Record<string, { task: RemoteTask; steps: RemoteStep[]; result: string | null; talk?: RemoteLine[] }>;
   alerts: string[];
   problems: string[];
   /** Ready posts whose time has come, for the share sheet (decisions §64.13). */
@@ -117,6 +118,7 @@ export default function Remote() {
   const [chosen, setChosen] = useState<string | null>(null);
   const [openTask, setOpenTask] = useState<string | null>(null);
   const [text, setText] = useState("");
+  const [reply, setReply] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const seen = useRef(new Set<string>());
@@ -145,7 +147,7 @@ export default function Remote() {
         s.tasks = event.tasks;
         s.approvals = event.approvals;
       } else if (event.type === "task") {
-        s.details = { ...s.details, [event.task.id]: { task: event.task, steps: event.steps, result: event.result } };
+        s.details = { ...s.details, [event.task.id]: { task: event.task, steps: event.steps, result: event.result, talk: event.talk } };
         s.approvals = [...s.approvals.filter((a) => a.taskId !== event.task.id), ...event.approvals];
       } else if (event.type === "share") {
         s.shares = [event, ...s.shares.filter((p) => p.postId !== event.postId)].slice(0, 10);
@@ -200,14 +202,17 @@ export default function Remote() {
   const state = current?.publicKey ? (states[current.publicKey] ?? empty()) : empty();
 
   const target = current?.trusted && current.publicKey ? current.publicKey : null;
-  async function command(cmd: RemoteCommand) {
-    if (!me || !target) return;
+  /** True once it's on its way to the laptop. */
+  async function command(cmd: RemoteCommand): Promise<boolean> {
+    if (!me || !target) return false;
     setBusy(true);
     setProblem(null);
     try {
       await send(await sealCommand(me, target, cmd));
+      return true;
     } catch (error) {
       setProblem(errorText(error));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -459,7 +464,51 @@ export default function Remote() {
                   </li>
                 ))}
               </ol>
-              {detail.result && <p className="whitespace-pre-wrap rounded-lg bg-[#f5f5f5] p-3">{detail.result}</p>}
+              {detail.talk
+                ? detail.talk.map((line, i) => (
+                    <p
+                      key={i}
+                      className={`whitespace-pre-wrap rounded-lg p-3 ${line.from === "you" ? "ml-8 bg-accent-soft" : "bg-[#f5f5f5]"}`}
+                    >
+                      <span className="block text-xs text-[#6b6b6b]">{line.from === "you" ? "You" : (detail.task.agent ?? "Titan")}</span>
+                      {line.text}
+                    </p>
+                  ))
+                : detail.result && <p className="whitespace-pre-wrap rounded-lg bg-[#f5f5f5] p-3">{detail.result}</p>}
+              {/* A laptop that takes replies sends the conversation; an older one would drop the reply unread. */}
+              {detail.talk && detail.task.status !== "running" && detail.task.status !== "waiting" && (
+                <form
+                  className="flex flex-col gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const words = reply.trim();
+                    if (words)
+                      void command({ type: "task.reply", taskId: detail.task.id, text: words }).then((sent) => {
+                        if (sent) setReply("");
+                      });
+                  }}
+                >
+                  <label htmlFor="reply" className="text-sm font-medium">
+                    Reply
+                  </label>
+                  <textarea
+                    id="reply"
+                    rows={2}
+                    maxLength={20_000}
+                    value={reply}
+                    onChange={(e) => setReply(e.target.value)}
+                    placeholder="Make it shorter and add the totals"
+                    className="rounded-[10px] border border-[#e6e6e6] p-3 focus:border-accent focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="h-9 self-start rounded-[8px] bg-grad px-4 text-sm font-medium text-white hover:brightness-[1.06] disabled:opacity-60"
+                    disabled={busy || !reply.trim()}
+                  >
+                    Send reply
+                  </button>
+                </form>
+              )}
               {(detail.task.status === "running" || detail.task.status === "waiting") && (
                 <button
                   className="h-9 self-start rounded-[8px] border border-[#e6e6e6] px-4 text-sm hover:border-accent"
@@ -480,6 +529,7 @@ export default function Remote() {
                 className="flex items-center justify-between gap-3 rounded-lg border border-[#e6e6e6] px-4 py-3 text-left hover:border-accent"
                 onClick={() => {
                   setOpenTask(t.id);
+                  setReply("");
                   void command({ type: "task.get", taskId: t.id });
                 }}
               >
