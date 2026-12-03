@@ -118,10 +118,10 @@ describe("invites and seats", () => {
     // A cloud call of Bo's is charged to Ana's pool (3 seats × 1,000), with Bo named on it.
     const secret = "s".repeat(40);
     vi.stubEnv("PROXY_SECRET", secret);
-    const { callId } = await t.mutation(api.proxy.beginForDevice, { proxySecret: secret, tokenHash: await sha256Hex(tok("b")), model: "m" });
+    const { callId } = await t.mutation(api.proxy.beginForDevice, { proxySecret: secret, tokenHash: await sha256Hex(tok("b")), model: "m", quote: { fixedUsd: 0.01, outputUsd: 0.0001, maxOutput: 500, minOutput: 100, sureUsd: 0.01 } });
     await t.mutation(api.proxy.settle, { proxySecret: secret, callId, costUsd: 0.08 });
     const ledger = await t.run(async (ctx) => (await ctx.db.query("creditLedger").collect()).filter((l) => l.reason === "usage"));
-    expect(ledger.map((l) => [l.userId, l.byUserId, l.amount])).toEqual([[ana.userId, bo.userId, -10]]);
+    expect(ledger.map((l) => [l.userId, l.byUserId, l.amount])).toEqual([[ana.userId, bo.userId, -12]]);
     void cy;
   });
 

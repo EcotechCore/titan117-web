@@ -26,7 +26,7 @@ describe("@titan117/shared", () => {
 describe("plans and credits", () => {
   it("matches pricing.md", () => {
     expect([PLANS.starter.monthlyCredits, PLANS.pro.monthlyCredits, PLANS.max.monthlyCredits]).toEqual([700, 1500, 3500]);
-    expect(TOPUPS.map((t) => t.credits)).toEqual([1000, 2750, 6000]);
+    expect(TOPUPS.map((t) => t.credits)).toEqual([1000, 2500, 5000]);
   });
 
   it("names Stripe lookup keys predictably", () => {
@@ -34,11 +34,11 @@ describe("plans and credits", () => {
     expect(topupLookupKey("topup_1000")).toBe("titan117_topup_1000");
   });
 
-  it("charges provider cost × 1.25 in cents, rounded up", () => {
+  it("charges provider cost × 1.5 in cents, rounded up", () => {
     expect(creditsForCost(0)).toBe(0);
     expect(creditsForCost(-1)).toBe(0);
-    expect(creditsForCost(0.08)).toBe(10); // exactly 10, no float overshoot to 11
-    expect(creditsForCost(0.015)).toBe(2); // 1.875 → 2
+    expect(creditsForCost(0.08)).toBe(12); // exactly 12, no float overshoot to 13
+    expect(creditsForCost(0.015)).toBe(3); // 2.25 → 3
     expect(creditsForCost(0.0001)).toBe(1); // any paid call costs at least one credit
   });
 });

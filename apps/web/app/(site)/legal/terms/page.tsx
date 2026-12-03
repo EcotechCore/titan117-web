@@ -102,12 +102,16 @@ export default function TermsPage() {
               <p>
                 Credits pay for cloud models and web search used through Titan117 (not for local models or anything you
                 run with your own API keys). One credit is worth €0.01 (or $0.01) of cloud usage at our price, which is
-                the provider&apos;s cost plus 25%; each task shows its estimate before it runs.
+                the provider&apos;s cost plus 50%; each task shows its estimate before it runs.
               </p>
               <ul>
                 <li>Monthly credits come with your plan and can be used for the following month too, up to one month&apos;s allowance; then they expire.</li>
                 <li>Top-up credits last 12 months from purchase and can be used while a plan is active.</li>
                 <li>Credits are used in this order: this month&apos;s, then last month&apos;s, then top-ups, oldest first.</li>
+                <li>
+                  The most a call can cost is set aside before it starts. If one still costs more than the credits left, the
+                  difference is taken from the next credits you receive.
+                </li>
                 <li>
                   Credits have no cash value, can&apos;t be exchanged for money, transferred to another account or used
                   outside Titan117, and end when the account is deleted.

@@ -21,6 +21,7 @@ export const TOPUP_LIFETIME_MONTHS = 12;
 // A yearly plan has 12 grants a period; a little headroom for a late cron run.
 const MAX_GRANTS_PER_RUN = 14;
 const KIND_ORDER = { monthly: 0, rollover: 1, topup: 2 } as const;
+const SPENDABLE = (b: Doc<"creditBuckets">): b is Doc<"creditBuckets"> & { kind: keyof typeof KIND_ORDER } => b.kind !== "debt";
 
 /** Adds calendar months in UTC, clamping to the month's last day (as Stripe's billing anchor does). */
 export function addMonths(ts: number, months: number) {
@@ -63,12 +64,28 @@ export function isUsable(entitlement: Doc<"entitlements"> | null, now: number) {
   return !!entitlement && entitlement.activeUntil > now;
 }
 
-/** Spendable credits by kind. Expired rows and an inactive plan count as nothing. */
+/** Credits set aside for this payer's calls that aren't charged yet, however old. */
+export async function heldCredits(ctx: QueryCtx, payerId: Id<"users">) {
+  const open = await ctx.db
+    .query("proxyCalls")
+    .withIndex("by_held_open", (q) => q.eq("heldFrom", payerId).eq("settledAt", undefined))
+    .collect();
+  return open.reduce((sum, c) => sum + (c.held ?? 0), 0);
+}
+
+/**
+ * Spendable credits by kind. Expired rows and an inactive plan count as
+ * nothing; `total` is after any debt, so it can be below zero.
+ */
 export async function balance(ctx: QueryCtx, userId: Id<"users">, now: number) {
   const out = { monthly: 0, rollover: 0, topup: 0, total: 0, active: false };
   const entitlement = await entitlementOf(ctx, userId);
   out.active = isUsable(entitlement, now);
   for (const b of await bucketsOf(ctx, userId)) {
+    if (b.kind === "debt") {
+      out.total -= b.remaining;
+      continue;
+    }
     if (b.remaining <= 0 || b.expiresAt <= now) continue;
     // Top-ups wait for a new plan; monthly and rolled-over credits end with the plan.
     if (!out.active) continue;
@@ -78,10 +95,41 @@ export async function balance(ctx: QueryCtx, userId: Id<"users">, now: number) {
   return out;
 }
 
+async function debtOf(ctx: QueryCtx, userId: Id<"users">) {
+  return await bucketBySource(ctx, `debt:${userId}`);
+}
+
+/** Takes up to `want` credits from the buckets, in spending order; returns what it took. */
+async function take(ctx: MutationCtx, userId: Id<"users">, want: number, now: number) {
+  let left = want;
+  const buckets = (await bucketsOf(ctx, userId))
+    .filter(SPENDABLE)
+    .filter((b) => b.remaining > 0 && b.expiresAt > now)
+    .sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a._creationTime - b._creationTime);
+  for (const b of buckets) {
+    if (left === 0) break;
+    const part = Math.min(b.remaining, left);
+    await ctx.db.patch(b._id, { remaining: b.remaining - part });
+    left -= part;
+  }
+  return want - left;
+}
+
+/** New credits first repay what earlier calls cost beyond the balance (decisions §72). */
+async function repay(ctx: MutationCtx, userId: Id<"users">, now: number) {
+  const debt = await debtOf(ctx, userId);
+  if (!debt || debt.remaining <= 0 || !isUsable(await entitlementOf(ctx, userId), now)) return;
+  const paid = await take(ctx, userId, debt.remaining, now);
+  if (paid === 0) return;
+  await ctx.db.patch(debt._id, { remaining: debt.remaining - paid });
+  await ctx.db.insert("creditLedger", { userId, amount: -paid, reason: "overrun", at: now });
+}
+
 /**
  * Charges a cloud call. Idempotent by `ref` (the proxy's request id). The call
- * has already run, so a missing amount isn't refused here; it's recorded as a
- * shortfall. The proxy checks the balance before it starts a call.
+ * has already run, so a missing amount isn't refused here; it becomes a debt
+ * that the next credits repay. The proxy sets the worst case aside before it
+ * starts a call, so this should be rare (decisions §72).
  */
 export async function spend(
   ctx: MutationCtx,
@@ -100,17 +148,22 @@ export async function spend(
   const want = Math.max(0, Math.ceil(credits));
   let left = want;
   if (isUsable(await entitlementOf(ctx, userId), now)) {
-    const buckets = (await bucketsOf(ctx, userId))
-      .filter((b) => b.remaining > 0 && b.expiresAt > now)
-      .sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a._creationTime - b._creationTime);
-    for (const b of buckets) {
-      if (left === 0) break;
-      const take = Math.min(b.remaining, left);
-      await ctx.db.patch(b._id, { remaining: b.remaining - take });
-      left -= take;
-    }
+    left -= await take(ctx, userId, want, now);
   }
   const charged = want - left;
+  if (left > 0) {
+    const debt = await debtOf(ctx, userId);
+    if (debt) await ctx.db.patch(debt._id, { granted: debt.granted + left, remaining: debt.remaining + left });
+    else
+      await ctx.db.insert("creditBuckets", {
+        userId,
+        kind: "debt",
+        granted: left,
+        remaining: left,
+        expiresAt: Number.MAX_SAFE_INTEGER,
+        source: `debt:${userId}`,
+      });
+  }
   await ctx.db.insert("creditLedger", {
     userId,
     amount: -charged,
@@ -135,6 +188,7 @@ export async function addTopup(ctx: MutationCtx, userId: Id<"users">, credits: n
     source: sessionId,
   });
   await ctx.db.insert("creditLedger", { userId, amount: credits, reason: "topup", ref: sessionId, at: now });
+  await repay(ctx, userId, now);
   return true;
 }
 
@@ -207,6 +261,7 @@ export async function grantDue(ctx: MutationCtx, entitlement: Doc<"entitlements"
     ...(grantedPlan ? { grantedPlan } : {}),
     ...(grantedSeats ? { grantedSeats } : {}),
   });
+  await repay(ctx, entitlement.userId, now);
   return granted;
 }
 
@@ -233,6 +288,7 @@ export async function applyUpgrade(ctx: MutationCtx, entitlement: Doc<"entitleme
     await ctx.db.insert("creditLedger", { userId: entitlement.userId, amount: extra, reason: "upgrade", at: now });
   }
   await ctx.db.patch(entitlement._id, { grantedPlan: entitlement.plan, ...(entitlement.seats ? { grantedSeats: entitlement.seats } : {}) });
+  await repay(ctx, entitlement.userId, now);
   return extra;
 }
 
@@ -246,7 +302,7 @@ export async function sweepExpired(ctx: MutationCtx, userId: Id<"users">, now: n
   const planLive = !!entitlement && !!entitlement.status && isActiveStatus(entitlement.status) && entitlement.activeUntil > now;
   let expired = 0;
   for (const b of await bucketsOf(ctx, userId)) {
-    if (b.remaining <= 0 || b.expiresAt > now) continue;
+    if (b.kind === "debt" || b.remaining <= 0 || b.expiresAt > now) continue;
     if (b.kind === "monthly" && planLive) continue;
     expired += b.remaining;
     await ctx.db.patch(b._id, { remaining: 0 });
