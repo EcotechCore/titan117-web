@@ -107,12 +107,12 @@ export function isPhone(): boolean {
  * returning it from the wrapped call shows Clerk's own second-factor prompt,
  * then runs the call again.
  */
-export function needsSecondFactor() {
+export function needsSecondFactor(afterMinutes = 10) {
   return {
     clerk_error: {
       type: "forbidden",
       reason: "reverification-error",
-      metadata: { reverification: { level: "second_factor", afterMinutes: 10 } },
+      metadata: { reverification: { level: "second_factor", afterMinutes } },
     },
   };
 }
