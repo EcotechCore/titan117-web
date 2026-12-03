@@ -32,6 +32,12 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 3 Dec 2026 · Getting your own files (decisions §75)
+
+Protocol, the proofs Convex signs, short-lived parts, and "My files" on the Remote page. Fixed: read messages hid newer ones after 100 in an hour.
+
+- **Checks:** typecheck, lint, shared 39 and backend 223 tests. The panel was tried at phone width with a made-up laptop (search, a file in six parts, a secret file closing after a minute). **Not run:** the real page with Clerk's second factor, a real phone, and a deployed Convex.
+
 ### 3 Dec 2026 · Learned tasks (shared docs)
 
 Decisions §74, guardrails and the owner checklist. No web code.
