@@ -1,4 +1,4 @@
-// Every call is charged: finished, hung up on, cut off (decisions §72).
+// Every call is charged: finished, hung up on, cut off (decisions §71).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const calls: { name: string; args: Record<string, unknown> }[] = [];

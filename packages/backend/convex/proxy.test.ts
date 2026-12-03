@@ -219,7 +219,7 @@ describe("video jobs charged by the webhook (decisions §59.13)", () => {
   });
 });
 
-describe("nobody spends more than they bought (decisions §72)", () => {
+describe("nobody spends more than they bought (decisions §71)", () => {
   const begin = (t: T, quote: typeof QUOTE, clerkId = "user_1") =>
     t.withIdentity(identity(clerkId)).mutation(api.proxy.begin, { proxySecret: SECRET, model: "m", quote });
   const dear = { fixedUsd: 1, outputUsd: 0.001, maxOutput: 10_000, minOutput: 500, sureUsd: 1 };

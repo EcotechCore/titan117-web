@@ -1,4 +1,4 @@
-// What a call may cost at most is known before it starts (decisions §72).
+// What a call may cost at most is known before it starts (decisions §71).
 import { describe, expect, it } from "vitest";
 
 import { quoteChat, QuoteError, quoteImage, quoteVideo, type ChatModel } from "./quote";

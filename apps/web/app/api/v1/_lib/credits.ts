@@ -62,7 +62,7 @@ export function bearer(request: Request): string | null {
 /** A Convex refusal as an HTTP answer; null when it wasn't one we know. */
 function refusal(e: unknown): Response | null {
   const data: unknown = e instanceof ConvexError ? e.data : null;
-  // Not enough credits carries the numbers for the user's message (decisions §72).
+  // Not enough credits carries the numbers for the user's message (decisions §71).
   if (data && typeof data === "object" && (data as { code?: unknown }).code === "INSUFFICIENT_CREDITS") {
     const { needed, available } = data as { needed: number; available: number };
     return Response.json(
@@ -212,7 +212,7 @@ export function videoCost(status: string, cost: unknown): number | "held" | null
   return status === "completed" ? "held" : 0;
 }
 
-/** Settle this caller's calls that were never charged (decisions §72); how many may have freed credits. */
+/** Settle this caller's calls that were never charged (decisions §71); how many may have freed credits. */
 export async function reclaim(cfg: ProxyConfig, token: string): Promise<number> {
   try {
     const lost = await asCaller(

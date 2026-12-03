@@ -115,7 +115,7 @@ async function take(ctx: MutationCtx, userId: Id<"users">, want: number, now: nu
   return want - left;
 }
 
-/** New credits first repay what earlier calls cost beyond the balance (decisions §72). */
+/** New credits first repay what earlier calls cost beyond the balance (decisions §71). */
 async function repay(ctx: MutationCtx, userId: Id<"users">, now: number) {
   const debt = await debtOf(ctx, userId);
   if (!debt || debt.remaining <= 0 || !isUsable(await entitlementOf(ctx, userId), now)) return;
@@ -129,7 +129,7 @@ async function repay(ctx: MutationCtx, userId: Id<"users">, now: number) {
  * Charges a cloud call. Idempotent by `ref` (the proxy's request id). The call
  * has already run, so a missing amount isn't refused here; it becomes a debt
  * that the next credits repay. The proxy sets the worst case aside before it
- * starts a call, so this should be rare (decisions §72).
+ * starts a call, so this should be rare (decisions §71).
  */
 export async function spend(
   ctx: MutationCtx,

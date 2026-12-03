@@ -2,7 +2,7 @@
  * Images through credits (feature 2.7, decisions §59.10): OpenRouter's
  * Images API (`POST /api/v1/images`, checked 22 Nov 2026), charged at
  * OpenRouter's `usage.cost` with our margin once the image is back; its highest
- * price is set aside before (decisions §72). OpenRouter doesn't
+ * price is set aside before (decisions §71). OpenRouter doesn't
  * bill failed or cancelled generations, and neither do we. The prompt and the
  * image pass through and are never stored or logged (§32).
  */

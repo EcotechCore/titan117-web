@@ -339,7 +339,7 @@ export default defineSchema({
    */
   creditBuckets: defineTable({
     userId: v.id("users"),
-    // "debt": what a call cost beyond the balance (decisions §72); taken from the next credits.
+    // "debt": what a call cost beyond the balance (decisions §71); taken from the next credits.
     kind: v.union(v.literal("monthly"), v.literal("rollover"), v.literal("topup"), v.literal("debt")),
     granted: v.number(),
     remaining: v.number(),
@@ -366,7 +366,7 @@ export default defineSchema({
     credits: v.optional(v.number()),
     // A video job's id at OpenRouter (decisions §59.10): charged when the job ends, polled only by its owner.
     jobId: v.optional(v.string()),
-    // Credits set aside for this call until it is charged, and whose (decisions §72).
+    // Credits set aside for this call until it is charged, and whose (decisions §71).
     heldFrom: v.optional(v.id("users")),
     held: v.optional(v.number()),
     // What is charged if the call's real cost can never be found: the part we know was sent.

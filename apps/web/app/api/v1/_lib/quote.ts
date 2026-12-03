@@ -1,5 +1,5 @@
 /**
- * What a call may cost at most, before it starts (decisions §72): read from
+ * What a call may cost at most, before it starts (decisions §71): read from
  * OpenRouter's public price lists, for the request as we will send it. Only
  * fields whose cost we can bound are passed on; a model without a known price
  * is refused.

@@ -5,7 +5,7 @@
  * at most, sets that aside in Convex, shortens the answer to what the credits
  * pay for, forwards the call to OpenRouter with our one server-side key,
  * streams the answer back, and charges OpenRouter's cost with our margin when
- * the call ends, also when the caller hangs up (decisions §72).
+ * the call ends, also when the caller hangs up (decisions §71).
  *
  * Prompts and answers pass through and are never stored or logged (§32).
  * OpenRouter facts used here (checked 15 Nov 2026): every response carries

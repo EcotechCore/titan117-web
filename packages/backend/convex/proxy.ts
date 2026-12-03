@@ -4,7 +4,7 @@
  * The proxy itself is the routes in apps/web/app/api/v1 (chat completions,
  * images, and video jobs, decisions §59.10).
  * `begin` sets the call's worst case aside from the payer's credits, so calls
- * running together can't spend the same credits (decisions §72).
+ * running together can't spend the same credits (decisions §71).
  * Nothing here sees the prompt or the answer (decisions §32).
  */
 import { CREDIT_MARKUP, creditsForCost } from "@titan117/shared";
