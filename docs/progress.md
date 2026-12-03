@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 3 Dec 2026 · Cheaper steps, cost limits, keep computer awake (shared docs)
+
+Decisions §72, guardrails and the owner checklist. No web code: the limits are the laptop's, and the credits proxy already lets cache marks on text through and charges what the call cost.
+
 ### 3 Dec 2026 · Phase 2: nobody spends more than they bought (web)
 
 Decisions §71 (numbers to be confirmed). Convex sets a call's worst case aside before it starts; the proxy prices chat, images and video from OpenRouter's lists, cuts the answer to the credits, sends only fields it can price, and charges hang-ups and lost calls; an overrun is repaid by the next credits. Margin × 1.5, one price per credit. Pricing page and terms updated.
