@@ -1,0 +1,133 @@
+// What a call may cost at most is known before it starts (decisions §72).
+import { describe, expect, it } from "vitest";
+
+import { quoteChat, QuoteError, quoteImage, quoteVideo, type ChatModel } from "./quote";
+
+const opus: ChatModel = {
+  id: "anthropic/claude-opus-5.5",
+  pricing: { prompt: "0.000004", completion: "0.00002", web_search: "0.01", input_cache_write: "0.000005" },
+  top_provider: { max_completion_tokens: 128_000 },
+};
+const haiku: ChatModel = {
+  id: "anthropic/claude-haiku-5.5",
+  pricing: {
+    prompt: "0.0000001",
+    completion: "0.0000005",
+    overrides: [{ min_prompt_tokens: 100_000, prompt: "0.0000005", completion: "0.0000025" }],
+  },
+};
+const body = (extra: object = {}) => ({ model: opus.id, stream: true, messages: [{ role: "user", content: "hello" }], ...extra });
+
+describe("chat", () => {
+  it("limits the answer even when the request doesn't", () => {
+    const { quote, send } = quoteChat(body(), opus);
+    expect(quote).toMatchObject({ maxOutput: 32_000, minOutput: 1_000, outputUsd: 0.00002 });
+    expect(send(1_234)).toMatchObject({ max_tokens: 1_234, stream_options: { include_usage: true } });
+  });
+
+  it("keeps a smaller limit, and a small answer's own minimum", () => {
+    expect(quoteChat(body({ max_tokens: 400 }), opus).quote).toMatchObject({ maxOutput: 400, minOutput: 400 });
+    expect(quoteChat(body({ max_tokens: 9e9 }), opus).quote.maxOutput).toBe(32_000);
+    expect(quoteChat(body({ max_tokens: -5 }), opus).quote.maxOutput).toBe(1);
+    expect(quoteChat(body({ stream: false }), opus).quote.maxOutput).toBe(8_000);
+  });
+
+  it("counts the whole prompt and the tools, at no less than the cache-writing price", () => {
+    const messages = [{ role: "user", content: "x".repeat(200_000) }];
+    const { quote } = quoteChat(body({ messages, tools: [{ type: "function", function: { name: "y".repeat(50_000) } }] }), opus);
+    expect(quote.fixedUsd).toBeGreaterThan(125_000 * 0.000005);
+    expect(quote.sureUsd).toBeLessThan(quote.fixedUsd);
+  });
+
+  it("uses the long-prompt price", () => {
+    const messages = [{ role: "user", content: "x".repeat(400_000) }];
+    expect(quoteChat(body({ messages }), haiku).quote.outputUsd).toBe(0.0000025);
+    expect(quoteChat(body(), haiku).quote.outputUsd).toBe(0.0000005);
+  });
+
+  it("never lets a dearer provider answer", () => {
+    expect(quoteChat(body(), opus).send(1).provider).toEqual({ max_price: { prompt: 5, completion: 20 } });
+  });
+
+  it("drops what it can't price", () => {
+    const sent = quoteChat(
+      body({ models: ["a", "b"], plugins: [{ id: "web" }], provider: { order: ["x"] }, n: 50, service_tier: "priority", route: "fallback", web_search_options: {} }),
+      opus,
+    ).send(10);
+    expect(Object.keys(sent).sort()).toEqual(["max_tokens", "messages", "model", "provider", "stream", "stream_options"]);
+  });
+
+  it("bounds web search, and counts it", () => {
+    const { quote, send } = quoteChat(
+      body({ tools: [{ type: "openrouter:web_search", parameters: { engine: "firecrawl", max_results: 25, max_uses: 99, allowed_domains: ["a.ro"] } }] }),
+      opus,
+    );
+    expect(send(1).tools).toEqual([
+      { type: "openrouter:web_search", parameters: { allowed_domains: ["a.ro"], engine: "auto", max_results: 10, max_uses: 2 } },
+    ]);
+    expect(send(1).max_tool_calls).toBe(2);
+    expect(quote.fixedUsd).toBeGreaterThan(quoteChat(body(), opus).quote.fixedUsd + 0.03);
+  });
+
+  it("refuses unknown models, routers, images and other server tools", () => {
+    expect(() => quoteChat(body(), undefined)).toThrow(QuoteError);
+    expect(() => quoteChat(body(), { id: "openrouter/auto", pricing: { prompt: "-1", completion: "-1" } })).toThrow(QuoteError);
+    expect(() => quoteChat(body(), { id: "x/y", pricing: {} })).toThrow(QuoteError);
+    const image = [{ role: "user", content: [{ type: "image_url", image_url: { url: "https://x" } }] }];
+    expect(() => quoteChat(body({ messages: image }), opus)).toThrow(QuoteError);
+    expect(() => quoteChat(body({ messages: "hi" }), opus)).toThrow(QuoteError);
+    expect(() => quoteChat(body({ tools: [{ type: "openrouter:subagent" }] }), opus)).toThrow(QuoteError);
+  });
+});
+
+describe("images", () => {
+  const per = (pricing: object[]) => [{ pricing: pricing as never }];
+  it("counts the dearest provider and variant, for every image", () => {
+    const p = per([
+      { billable: "output_image", unit: "image", cost_usd: 0.03, variant: "high_1k" },
+      { billable: "output_image", unit: "image", cost_usd: 0.2, variant: "high_4k" },
+    ]);
+    expect(quoteImage({ model: "a/b", prompt: "p", n: 3 }, p).quote.fixedUsd).toBeCloseTo(0.2 * 3 * 1.25);
+    expect(quoteImage({ model: "a/b", prompt: "p", resolution: "1K" }, p).quote.fixedUsd).toBeCloseTo(0.03 * 1.25);
+  });
+  it("counts tokens, and drops input images", () => {
+    const { quote, send } = quoteImage(
+      { model: "google/gemini-3-pro-image", prompt: "p", input_references: ["x"] },
+      per([{ billable: "output_image", unit: "token", cost_usd: 0.00012 }]),
+    );
+    expect(quote.fixedUsd).toBeGreaterThan(0.3);
+    expect(send()).toEqual({ model: "google/gemini-3-pro-image", prompt: "p", n: 1 });
+  });
+  it("refuses a model without a known price", () => {
+    expect(() => quoteImage({ model: "a/b", prompt: "p" }, undefined)).toThrow(QuoteError);
+    expect(() => quoteImage({ model: "a/b", prompt: "p" }, per([{ billable: "output_image", unit: "moon", cost_usd: 1 }]))).toThrow(QuoteError);
+  });
+});
+
+describe("video", () => {
+  const veo = {
+    id: "google/veo-3.1",
+    pricing_skus: { duration_seconds_with_audio: "0.40", duration_seconds_with_audio_4k: "0.60", duration_seconds_without_audio: "0.20" },
+  };
+  it("counts seconds at the resolution asked for", () => {
+    expect(quoteVideo({ duration: 8 }, veo).quote.fixedUsd).toBeCloseTo(8 * 0.4 * 1.1);
+    expect(quoteVideo({ duration: 8, resolution: "4K" }, veo).quote.fixedUsd).toBeCloseTo(8 * 0.6 * 1.1);
+    expect(quoteVideo({}, veo).quote.fixedUsd).toBeCloseTo(10 * 0.4 * 1.1);
+  });
+  it("reads cents and tokens", () => {
+    expect(quoteVideo({ duration: 5 }, { id: "runway/gen-4.5", pricing_skus: { cents_per_second_output: "12" } }).quote.fixedUsd).toBeCloseTo(0.66);
+    expect(
+      quoteVideo({ duration: 5, resolution: "720p" }, { id: "bytedance/seedance-2.0", pricing_skus: { video_tokens: "0.000007" } }).quote.fixedUsd,
+    ).toBeCloseTo(5 * 21_600 * 0.000007 * 1.1);
+  });
+  it("refuses a length or price it can't bound, and drops other fields", () => {
+    expect(() => quoteVideo({ duration: 600 }, veo)).toThrow(QuoteError);
+    expect(() => quoteVideo({}, undefined)).toThrow(QuoteError);
+    expect(() => quoteVideo({}, { id: "heygen/avatar-iv", pricing_skus: { duration_seconds: "0.05" } })).toThrow(QuoteError);
+    expect(() => quoteVideo({}, { id: "a/b", pricing_skus: { per_moon: "1" } })).toThrow(QuoteError);
+    expect(quoteVideo({ model: "google/veo-3.1", prompt: "p", callback_url: "https://x", previous_job_id: "j" }, veo).send()).toEqual({
+      model: "google/veo-3.1",
+      prompt: "p",
+    });
+  });
+});

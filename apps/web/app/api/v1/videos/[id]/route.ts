@@ -5,9 +5,7 @@
  * signed download addresses are left out; the video comes through
  * `/api/v1/videos/{id}/content`.
  */
-import { bearer, config, error, notConfigured, OPENROUTER, OPENROUTER_HEADERS, ownJob, settle, UNKNOWN_COST_USD } from "../../_lib/credits";
-
-const ENDED = new Set(["completed", "failed", "cancelled", "expired"]);
+import { bearer, config, error, notConfigured, OPENROUTER, OPENROUTER_HEADERS, ownJob, settle, videoCost } from "../../_lib/credits";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const cfg = config();
@@ -34,10 +32,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     usage?: { cost?: number | null };
   };
   const status = state.status ?? "pending";
-  if (ENDED.has(status) && !job.settled) {
-    const cost = state.usage?.cost;
-    await settle(cfg, job.callId, typeof cost === "number" ? cost : status === "completed" ? UNKNOWN_COST_USD : 0);
-  }
+  const cost = videoCost(status, state.usage?.cost);
+  if (cost !== null && !job.settled) await settle(cfg, job.callId, cost);
   return Response.json({
     id,
     status,

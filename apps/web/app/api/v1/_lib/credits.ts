@@ -13,10 +13,11 @@ import { ConvexHttpClient } from "convex/browser";
 import { ConvexError } from "convex/values";
 import { createHash } from "node:crypto";
 
-export const OPENROUTER = "https://openrouter.ai/api/v1";
+import { OPENROUTER } from "./openrouter";
+import { QuoteError, type Quote } from "./quote";
+
+export { OPENROUTER };
 export const MAX_BODY_BYTES = 8 * 1024 * 1024;
-/** When a call's cost can't be found at all, charge this much rather than nothing. */
-export const UNKNOWN_COST_USD = 0.01;
 
 export const OPENROUTER_HEADERS = {
   "HTTP-Referer": "https://titan117.com",
@@ -60,7 +61,23 @@ export function bearer(request: Request): string | null {
 
 /** A Convex refusal as an HTTP answer; null when it wasn't one we know. */
 function refusal(e: unknown): Response | null {
-  const code = e instanceof ConvexError && isErrorCode(e.data) ? e.data : null;
+  const data: unknown = e instanceof ConvexError ? e.data : null;
+  // Not enough credits carries the numbers for the user's message (decisions §72).
+  if (data && typeof data === "object" && (data as { code?: unknown }).code === "INSUFFICIENT_CREDITS") {
+    const { needed, available } = data as { needed: number; available: number };
+    return Response.json(
+      {
+        error: {
+          code: "INSUFFICIENT_CREDITS",
+          message: `This step needs up to ${needed} credits and you have ${available} free.`,
+          needed,
+          available,
+        },
+      },
+      { status: 402 },
+    );
+  }
+  const code = isErrorCode(data) ? data : null;
   if (code && STATUS[code]) return error(STATUS[code], code, code);
   // A token Convex can't verify arrives as a plain error.
   if (/auth|token|jwt/i.test(String(e))) return error(401, "UNAUTHENTICATED", "Sign in to Titan117 to use credits.");
@@ -84,20 +101,44 @@ async function asCaller<T>(
   return user(client);
 }
 
-/** Open a call before it goes to OpenRouter: an active plan, credits left, not too many at once. */
-export async function openCall(
-  cfg: ProxyConfig,
-  token: string,
-  model: string,
-): Promise<{ callId: Id<"proxyCalls"> } | Response> {
+/** The quote for a request, or a refusal: a model without a known price never starts. */
+export async function quoted<T>(make: () => Promise<T>): Promise<T | Response> {
   try {
-    const { callId } = await asCaller(
+    return await make();
+  } catch (e) {
+    if (e instanceof QuoteError) return error(400, "NO_PRICE", e.message);
+    console.error("credits proxy: the price list couldn't be read");
+    return error(503, "UPSTREAM", "Couldn't read the model's price. Please try again.");
+  }
+}
+
+export interface OpenedCall {
+  callId: Id<"proxyCalls">;
+  /** The most output tokens the caller's credits pay for. */
+  maxOutput: number;
+  /** Credits still free to spend after this call's worst case. */
+  left: number;
+}
+
+/** Open a call before it goes to OpenRouter: an active plan, its worst case set aside, not too many at once. */
+export async function openCall(cfg: ProxyConfig, token: string, model: string, quote: Quote): Promise<OpenedCall | Response> {
+  const begin = async () => {
+    const r = await asCaller(
       cfg,
       token,
-      (c, tokenHash) => c.mutation(api.proxy.beginForDevice, { proxySecret: cfg.proxySecret, tokenHash, model }),
-      (c) => c.mutation(api.proxy.begin, { proxySecret: cfg.proxySecret, model }),
+      (c, tokenHash) => c.mutation(api.proxy.beginForDevice, { proxySecret: cfg.proxySecret, tokenHash, model, quote }),
+      (c) => c.mutation(api.proxy.begin, { proxySecret: cfg.proxySecret, model, quote }),
     );
-    return { callId };
+    return { callId: r.callId, maxOutput: r.maxOutput, left: Math.max(0, r.credits - r.held) };
+  };
+  try {
+    try {
+      return await begin();
+    } catch (e) {
+      // Credits may be set aside for calls we lost track of: settle those, then try once more.
+      if (refusal(e)?.status !== 402 || (await reclaim(cfg, token)) === 0) throw e;
+      return await begin();
+    }
   } catch (e) {
     const answer = refusal(e);
     if (answer) return answer;
@@ -127,14 +168,88 @@ export async function ownJob(
   }
 }
 
-/** Charge a call once: OpenRouter's cost × 1.25 in credits. */
-export async function settle(cfg: ProxyConfig, callId: Id<"proxyCalls">, costUsd: number): Promise<void> {
-  await new ConvexHttpClient(cfg.convexUrl)
-    .mutation(api.proxy.settle, { proxySecret: cfg.proxySecret, callId, costUsd })
-    .catch(() => {
-      // Logged without details: the call id is enough to find it.
-      console.error(`credits proxy: settle failed for ${callId}`);
-    });
+/** Try a few times: a charge that fails once must not be lost. */
+async function retrying<T>(what: () => Promise<T>): Promise<T> {
+  for (const wait of [300, 1500, 5000]) {
+    try {
+      return await what();
+    } catch (e) {
+      if (e instanceof ConvexError) throw e;
+      await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+  return await what();
+}
+
+/**
+ * Charge a call once: OpenRouter's cost with our margin, or "held" when it ran
+ * and its cost will never be known. If Convex can't be reached the credits stay
+ * set aside and the call is settled later (`reclaim`).
+ */
+export async function settle(cfg: ProxyConfig, callId: Id<"proxyCalls">, costUsd: number | "held"): Promise<void> {
+  const client = new ConvexHttpClient(cfg.convexUrl);
+  await retrying(() => client.mutation(api.proxy.settle, { proxySecret: cfg.proxySecret, callId, costUsd })).catch(() => {
+    // Logged without details: the call id is enough to find it.
+    console.error(`credits proxy: settle failed for ${callId}`);
+  });
+}
+
+/** Keep OpenRouter's id on the call, so its cost can be found even if we are cut off. */
+export async function attachGeneration(cfg: ProxyConfig, callId: Id<"proxyCalls">, generationId: string | null): Promise<void> {
+  if (!generationId) return;
+  const client = new ConvexHttpClient(cfg.convexUrl);
+  await retrying(() =>
+    client.mutation(api.proxy.attachGeneration, { proxySecret: cfg.proxySecret, callId, generationId }),
+  ).catch(() => console.error(`credits proxy: attaching an id failed for ${callId}`));
+}
+
+const VIDEO_ENDED = new Set(["completed", "failed", "cancelled", "expired"]);
+
+/** What an ended video job is charged; null while it runs. */
+export function videoCost(status: string, cost: unknown): number | "held" | null {
+  if (!VIDEO_ENDED.has(status)) return null;
+  if (typeof cost === "number" && Number.isFinite(cost)) return cost;
+  return status === "completed" ? "held" : 0;
+}
+
+/** Settle this caller's calls that were never charged (decisions §72); how many may have freed credits. */
+export async function reclaim(cfg: ProxyConfig, token: string): Promise<number> {
+  try {
+    const lost = await asCaller(
+      cfg,
+      token,
+      (c, tokenHash) => c.mutation(api.proxy.reclaimForDevice, { proxySecret: cfg.proxySecret, tokenHash }),
+      (c) => c.mutation(api.proxy.reclaim, { proxySecret: cfg.proxySecret }),
+    );
+    const key = { headers: { Authorization: `Bearer ${cfg.openrouterKey}` }, signal: AbortSignal.timeout(10_000) };
+    for (const call of lost) {
+      if (call.jobId) {
+        const res = await fetch(`${OPENROUTER}/videos/${encodeURIComponent(call.jobId)}`, key);
+        if (!res.ok) continue;
+        const job = (await res.json()) as { status?: string; usage?: { cost?: number } };
+        const cost = videoCost(job.status ?? "pending", job.usage?.cost);
+        if (cost !== null) await settle(cfg, call.callId, cost);
+      } else if (call.generationId) {
+        const cost = await costOf(call.generationId, cfg.openrouterKey);
+        if (cost !== null) await settle(cfg, call.callId, cost);
+      }
+    }
+    return 1;
+  } catch {
+    return 0;
+  }
+}
+
+/** OpenRouter's refusal as the caller may see it. Our own account's trouble is never "no credits". */
+export async function passOn(upstream: Response): Promise<Response> {
+  if (upstream.status === 401 || upstream.status === 402 || upstream.status === 403) {
+    console.error(`credits proxy: OpenRouter answered ${upstream.status} to our own key`);
+    return error(503, "UPSTREAM", "Cloud models aren't available right now. Your credits weren't used.");
+  }
+  return new Response(await upstream.text(), {
+    status: upstream.status,
+    headers: { "Content-Type": upstream.headers.get("content-type") ?? "application/json" },
+  });
 }
 
 export async function attachJob(cfg: ProxyConfig, callId: Id<"proxyCalls">, jobId: string): Promise<boolean> {
@@ -160,13 +275,20 @@ export async function lookupCost(id: string | null, key: string): Promise<number
   if (!id || !/^gen-[0-9A-Za-z-]{1,124}$/.test(id)) return null;
   for (const wait of [1000, 2000, 3000, 5000, 8000, 12000]) {
     await new Promise((r) => setTimeout(r, wait));
-    const res = await fetch(`${OPENROUTER}/generation?id=${id}`, { headers: { Authorization: `Bearer ${key}` } });
-    if (res.ok) {
-      const cost = ((await res.json()) as { data?: { total_cost?: number } }).data?.total_cost;
-      if (typeof cost === "number") return cost;
-    }
+    const cost = await costOf(id, key).catch(() => null);
+    if (cost !== null) return cost;
   }
   return null;
+}
+
+async function costOf(id: string, key: string): Promise<number | null> {
+  const res = await fetch(`${OPENROUTER}/generation?id=${encodeURIComponent(id)}`, {
+    headers: { Authorization: `Bearer ${key}` },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) return null;
+  const cost = ((await res.json()) as { data?: { total_cost?: number } }).data?.total_cost;
+  return typeof cost === "number" ? cost : null;
 }
 
 /** The request's JSON body, size-checked, with a model; or a refusal. */
