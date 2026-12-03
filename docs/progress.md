@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 3 Dec 2026 · Events and connectors (shared docs)
+
+Decisions §76, external-services rows, guardrails, security and the owner checklist. No web code.
+
 ### 3 Dec 2026 · Getting your own files (decisions §75)
 
 Protocol, the proofs Convex signs, short-lived parts, and "My files" on the Remote page. Fixed: read messages hid newer ones after 100 in an hour.
