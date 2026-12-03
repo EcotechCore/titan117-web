@@ -15,6 +15,7 @@
  *   (http.ts → `laptopSync`).
  */
 import {
+  FILES_PROOF_TTL_MS,
   PAIRING_TTL_MS,
   PLANS,
   PUBLIC_KEY_PATTERN,
@@ -22,6 +23,7 @@ import {
   REMOTE_MESSAGE_TTL_MS,
   REMOTE_PROTOCOL_VERSION,
   SECOND_FACTOR_PROOF_TTL_MS,
+  SECRET_PROOF_TTL_MS,
 } from "@titan117/shared";
 import { v } from "convex/values";
 
@@ -30,8 +32,8 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { internalAction, internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { planOf } from "./lib/teams";
 import { fail, paidMutation, paidQuery, userAction, userMutation, userQuery } from "./lib/functions";
-import { hasFreshSecondFactor } from "./lib/secondFactor";
-import { signSecondFactorProof } from "./lib/tokens";
+import { hasFreshSecondFactor, secondFactorMinutes } from "./lib/secondFactor";
+import { signFilesProof, signSecondFactorProof } from "./lib/tokens";
 import { isPushEndpoint, sendPush, vapidPublicKey } from "./lib/webPush";
 
 const MINUTE = 60 * 1000;
@@ -40,6 +42,10 @@ const ONLINE_MS = 90 * 1000;
 /** Sends per user per minute, browsers and laptops counted apart (guardrails §2: rate limits). */
 const BROWSER_SENDS_PER_MINUTE = 60;
 const LAPTOP_SENDS_PER_MINUTE = 300;
+/** Sealed content read in one function, well under Convex's 16 MiB (a file comes in parts of up to 0.9 MB). */
+const MAX_BATCH_CHARS = 8_000_000;
+/** A second factor under a minute old in a session token under a minute old, with room for clocks: anything newer than this gap is another one. */
+const SECRET_PROOF_GAP_MS = 130 * 1000;
 const MSG_ID = /^[A-Za-z0-9_-]{8,64}$/;
 const SEALED = /^[A-Za-z0-9_-]+$/;
 
@@ -96,6 +102,7 @@ async function insertMessage(
   ctx: MutationCtx,
   userId: Id<"users">,
   m: { from: string; to: string; kind: "command" | "event" | "key"; msgId: string; sealed: string },
+  ttlMs = REMOTE_MESSAGE_TTL_MS,
 ) {
   if (!MSG_ID.test(m.msgId) || !SEALED.test(m.sealed)) fail("FORBIDDEN");
   const size = Math.floor((m.sealed.length * 3) / 4);
@@ -107,7 +114,24 @@ async function insertMessage(
     .first();
   if (seen) fail("FORBIDDEN");
   const now = Date.now();
-  await ctx.db.insert("remoteMessages", { userId, ...m, size, createdAt: now, expiresAt: now + REMOTE_MESSAGE_TTL_MS });
+  const ttl = Math.min(Math.max(ttlMs, MINUTE), REMOTE_MESSAGE_TTL_MS);
+  await ctx.db.insert("remoteMessages", { userId, ...m, size, createdAt: now, expiresAt: now + ttl });
+}
+
+/** Unread messages to a key, oldest first, up to `max` and what one function may read. */
+async function unread(ctx: QueryCtx, key: string, max: number) {
+  const out: Doc<"remoteMessages">[] = [];
+  let chars = 0;
+  const now = Date.now();
+  for await (const m of ctx.db
+    .query("remoteMessages")
+    .withIndex("by_to", (q) => q.eq("to", key))
+    .filter((q) => q.and(q.neq(q.field("sealed"), ""), q.gt(q.field("expiresAt"), now)))) {
+    out.push(m);
+    chars += m.sealed.length;
+    if (out.length >= max || chars > MAX_BATCH_CHARS) break;
+  }
+  return out.map((m) => ({ id: m._id, from: m.from, kind: m.kind, msgId: m.msgId, sealed: m.sealed, createdAt: m.createdAt }));
 }
 
 // ------------------------------------------------------------ the web page
@@ -201,6 +225,39 @@ export const secondFactorProof = userAction({
   },
 });
 
+/**
+ * A proof to get files (decisions §75): to look through and read files for at
+ * most ten minutes after the second factor, or one secret file, once, with a
+ * second factor given for it.
+ */
+export const filesProof = userAction({
+  args: { deviceKey: v.string(), sessionToken: v.string(), secretFile: v.optional(v.string()) },
+  handler: async (ctx, { deviceKey, sessionToken, secretFile }): Promise<{ proof: string; expiresAt: number }> => {
+    const identity = await ctx.auth.getUserIdentity();
+    const age = identity ? await secondFactorMinutes(sessionToken, identity.subject) : null;
+    if (age === null || age * MINUTE >= FILES_PROOF_TTL_MS) fail("FORBIDDEN");
+    if (secretFile !== undefined && (age > 0 || !/^[A-Za-z0-9_-]{1,80}$/.test(secretFile))) fail("FORBIDDEN");
+    const ok: boolean = await ctx.runQuery(internal.remote.proofAllowed, { userId: ctx.userId, deviceKey });
+    if (!ok) fail("FORBIDDEN");
+    if (secretFile !== undefined) await ctx.runMutation(internal.remote.useSecondFactor, { userId: ctx.userId });
+    const now = Date.now();
+    const exp = now + (secretFile !== undefined ? SECRET_PROOF_TTL_MS : FILES_PROOF_TTL_MS - age * MINUTE);
+    const scope = secretFile !== undefined ? `secret:${secretFile}` : "read";
+    return { proof: await signFilesProof({ v: 1, kind: "files", sub: ctx.userId, key: deviceKey, scope, iat: now, exp }), expiresAt: exp };
+  },
+});
+
+/** One second factor, one secret file: a second proof has to wait until only a newer factor could be under a minute old. */
+export const useSecondFactor = internalMutation({
+  args: { userId: v.id("users") },
+  handler: async (ctx, { userId }) => {
+    const user = await ctx.db.get(userId);
+    if (!user) fail("NOT_FOUND");
+    if (user.secretProofAt !== undefined && Date.now() - user.secretProofAt < SECRET_PROOF_GAP_MS) fail("RATE_LIMITED");
+    await ctx.db.patch(userId, { secretProofAt: Date.now() });
+  },
+});
+
 /** The device key is the user's own paired browser or phone, and the plan is usable. */
 export const proofAllowed = internalQuery({
   args: { userId: v.id("users"), deviceKey: v.string() },
@@ -284,8 +341,8 @@ export const pairingStatus = paidQuery({
 
 /** A sealed command from one of the caller's paired browsers or phones to one of their laptops. */
 export const send = paidMutation({
-  args: { from: v.string(), to: v.string(), msgId: v.string(), sealed: v.string() },
-  handler: async (ctx, { from, to, msgId, sealed }) => {
+  args: { from: v.string(), to: v.string(), msgId: v.string(), sealed: v.string(), ttlMs: v.optional(v.number()) },
+  handler: async (ctx, { from, to, msgId, sealed, ttlMs }) => {
     const sender = await keyRow(ctx, from);
     const recipient = await keyRow(ctx, to);
     if (!sender || sender.userId !== ctx.user._id || sender.kind === "laptop") fail("FORBIDDEN");
@@ -296,7 +353,7 @@ export const send = paidMutation({
     const keys = await activeKeys(ctx, ctx.user._id);
     if ((await sentLastMinute(ctx, ctx.user._id, new Set(["browser", "phone"]), keys)) >= BROWSER_SENDS_PER_MINUTE)
       fail("RATE_LIMITED");
-    await insertMessage(ctx, ctx.user._id, { from, to, kind: "command", msgId, sealed });
+    await insertMessage(ctx, ctx.user._id, { from, to, kind: "command", msgId, sealed }, ttlMs);
     await ctx.db.patch(laptop._id, { remoteWakeAt: Date.now() });
   },
 });
@@ -307,16 +364,7 @@ export const inbox = paidQuery({
   handler: async (ctx, { key }) => {
     const me = await keyRow(ctx, key);
     if (!me || me.userId !== ctx.user._id || me.kind === "laptop") return { paired: false as const, messages: [] };
-    const messages = await ctx.db
-      .query("remoteMessages")
-      .withIndex("by_to", (q) => q.eq("to", key))
-      .take(100);
-    return {
-      paired: true as const,
-      messages: messages
-        .filter((m) => m.expiresAt > Date.now() && m.sealed !== "")
-        .map((m) => ({ id: m._id, from: m.from, kind: m.kind, msgId: m.msgId, sealed: m.sealed, createdAt: m.createdAt })),
-    };
+    return { paired: true as const, messages: await unread(ctx, key, 100) };
   },
 });
 
@@ -358,11 +406,20 @@ async function deleteMessagesTo(ctx: MutationCtx, publicKey: string) {
     .withIndex("by_deviceKey", (q) => q.eq("deviceKey", publicKey))
     .collect())
     await ctx.db.delete(sub._id);
-  for (const m of await ctx.db
-    .query("remoteMessages")
-    .withIndex("by_to", (q) => q.eq("to", publicKey))
-    .take(500))
-    await ctx.db.delete(m._id);
+  await deleteUpTo(ctx, ctx.db.query("remoteMessages").withIndex("by_to", (q) => q.eq("to", publicKey)), 500);
+}
+
+/** Deletes as many as one function may read; false when some are left (nobody can read them, and they expire). */
+async function deleteUpTo(ctx: MutationCtx, rows: AsyncIterable<Doc<"remoteMessages">>, max: number) {
+  let chars = 0;
+  const ids: Id<"remoteMessages">[] = [];
+  for await (const m of rows) {
+    ids.push(m._id);
+    chars += m.sealed.length;
+    if (ids.length >= max || chars > MAX_BATCH_CHARS) break;
+  }
+  for (const id of ids) await ctx.db.delete(id);
+  return ids.length < max && chars <= MAX_BATCH_CHARS;
 }
 
 /**
@@ -383,11 +440,7 @@ export async function revokeAllFor(ctx: MutationCtx, userId: Id<"users">) {
   for (const k of await activeKeys(ctx, userId)) {
     if (k.kind !== "laptop") await ctx.db.patch(k._id, { revokedAt: now });
   }
-  for (const m of await ctx.db
-    .query("remoteMessages")
-    .withIndex("by_user", (q) => q.eq("userId", userId))
-    .take(1000))
-    await ctx.db.delete(m._id);
+  await deleteUpTo(ctx, ctx.db.query("remoteMessages").withIndex("by_user", (q) => q.eq("userId", userId)), 1000);
   for (const p of await ctx.db
     .query("pairings")
     .withIndex("by_user", (q) => q.eq("userId", userId))
@@ -484,6 +537,8 @@ const outgoing = v.object({
   sealed: v.string(),
   // Wake the device with a push that says only "Titan117 needs you" (decisions §64.10).
   notify: v.optional(v.boolean()),
+  // A part of a file waits minutes, not a day (decisions §75).
+  ttlMs: v.optional(v.number()),
 });
 
 /**
@@ -563,10 +618,10 @@ export const laptopSync = internalMutation({
       if (sent + args.outgoing.length > LAPTOP_SENDS_PER_MINUTE) return { error: "RATE_LIMITED" as const };
     }
     const wake = new Set<string>();
-    for (const { notify, ...m } of args.outgoing) {
+    for (const { notify, ttlMs, ...m } of args.outgoing) {
       // Only to this account's own paired browsers and phones (a revoked one gets nothing).
       if (!own.has(m.to)) continue;
-      await insertMessage(ctx, userId, { from: laptopKey.publicKey, ...m });
+      await insertMessage(ctx, userId, { from: laptopKey.publicKey, ...m }, ttlMs);
       if (notify) wake.add(m.to);
     }
     for (const deviceKey of wake) await ctx.scheduler.runAfter(0, internal.remote.push, { deviceKey });
@@ -607,14 +662,7 @@ export const laptopSync = internalMutation({
       .filter((p) => p.status === "claimed" && p.expiresAt > now - PAIRING_TTL_MS)
       .map((p) => ({ id: p._id, publicKey: p.claimedKey!, name: p.claimedName ?? "Browser" }));
 
-    const inbox = (
-      await ctx.db
-        .query("remoteMessages")
-        .withIndex("by_to", (q) => q.eq("to", laptopKey!.publicKey))
-        .take(50)
-    )
-      .filter((m) => m.expiresAt > now && m.sealed !== "")
-      .map((m) => ({ id: m._id, from: m.from, kind: m.kind, msgId: m.msgId, sealed: m.sealed, createdAt: m.createdAt }));
+    const inbox = await unread(ctx, laptopKey.publicKey, 50);
 
     return {
       ...base,
@@ -632,11 +680,8 @@ export const prune = internalMutation({
   args: {},
   handler: async (ctx) => {
     const now = Date.now();
-    for (const m of await ctx.db
-      .query("remoteMessages")
-      .withIndex("by_expiresAt", (q) => q.lt("expiresAt", now))
-      .take(1000))
-      await ctx.db.delete(m._id);
+    const expired = ctx.db.query("remoteMessages").withIndex("by_expiresAt", (q) => q.lt("expiresAt", now));
+    if (!(await deleteUpTo(ctx, expired, 1000))) await ctx.scheduler.runAfter(0, internal.remote.prune, {});
     for (const p of await ctx.db
       .query("pairings")
       .withIndex("by_expiresAt", (q) => q.lt("expiresAt", now - PAIRING_TTL_MS))

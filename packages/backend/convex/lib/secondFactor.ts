@@ -39,30 +39,38 @@ export async function hasFreshSecondFactor(
   clerkId: string,
   switchName: TwoFactorSwitch = "REMOTE_TWO_FACTOR",
 ): Promise<boolean> {
-  if (twoFactorSwitchedOff(switchName)) return true;
-  if (typeof sessionToken !== "string" || sessionToken.length > 8192 || sessionToken.split(".").length !== 3) return false;
+  const age = await secondFactorMinutes(sessionToken, clerkId, switchName);
+  return age !== null && age <= SECOND_FACTOR_MAX_MINUTES;
+}
+
+/** Minutes since this session's second factor, or null when there's none or the token isn't this user's. Never throws. */
+export async function secondFactorMinutes(
+  sessionToken: string,
+  clerkId: string,
+  switchName: TwoFactorSwitch = "REMOTE_TWO_FACTOR",
+): Promise<number | null> {
+  if (twoFactorSwitchedOff(switchName)) return 0;
+  if (typeof sessionToken !== "string" || sessionToken.length > 8192 || sessionToken.split(".").length !== 3) return null;
   // Cheap checks before any network call: a session token names its key and belongs to this user.
   try {
     const [head, body] = sessionToken
       .split(".")
       .slice(0, 2)
       .map((p) => JSON.parse(atob(p.replace(/-/g, "+").replace(/_/g, "/"))) as Record<string, unknown>);
-    if (typeof head?.kid !== "string" || body?.sub !== clerkId) return false;
+    if (typeof head?.kid !== "string" || body?.sub !== clerkId) return null;
   } catch {
-    return false;
+    return null;
   }
   const secretKey = process.env.CLERK_SECRET_KEY;
   const jwtKey = process.env.CLERK_JWT_KEY;
-  if (!secretKey && !jwtKey) return false;
+  if (!secretKey && !jwtKey) return null;
   try {
     const claims = (await verifyToken(sessionToken, {
       ...(jwtKey ? { jwtKey } : {}),
       ...(secretKey ? { secretKey } : {}),
     })) as Record<string, unknown>;
-    if (claims.sub !== clerkId) return false;
-    const age = secondFactorAge(claims);
-    return age !== null && age <= SECOND_FACTOR_MAX_MINUTES;
+    return claims.sub === clerkId ? secondFactorAge(claims) : null;
   } catch {
-    return false;
+    return null;
   }
 }

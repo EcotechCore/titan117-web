@@ -17,7 +17,7 @@ crons.daily("account deletion", { hourUTC: 4, minuteUTC: 0 }, internal.account.p
 crons.daily("error reports", { hourUTC: 4, minuteUTC: 30 }, internal.errorReports.prune, {});
 
 // Remote messages past their expiry and old pairings (remote.ts, decisions §64).
-crons.hourly("remote messages", { minuteUTC: 10 }, internal.remote.prune, {});
+crons.interval("remote messages", { minutes: 10 }, internal.remote.prune, {});
 
 // Sync packages nobody read in 30 days (sync.ts, decisions §65.6).
 crons.daily("sync packages", { hourUTC: 5, minuteUTC: 0 }, internal.sync.prune, {});

@@ -3,7 +3,7 @@
  * Convex runtime has no Node crypto). Random values are made in actions and
  * HTTP actions, never in queries or mutations, whose randomness is seeded.
  */
-import { SECOND_FACTOR_PROOF_PREFIX, type LeasePayload, type SecondFactorProof } from "@titan117/shared";
+import { FILES_PROOF_PREFIX, SECOND_FACTOR_PROOF_PREFIX, type FilesProof, type LeasePayload, type SecondFactorProof } from "@titan117/shared";
 
 const enc = new TextEncoder();
 
@@ -61,12 +61,21 @@ export async function signLease(payload: LeasePayload) {
  * other way round. Same format as a lease.
  */
 export async function signSecondFactorProof(payload: SecondFactorProof) {
+  return await signWithPrefix(SECOND_FACTOR_PROOF_PREFIX, payload);
+}
+
+/** The same for getting files (decisions §75), over its own prefix. */
+export async function signFilesProof(payload: FilesProof) {
+  return await signWithPrefix(FILES_PROOF_PREFIX, payload);
+}
+
+async function signWithPrefix(prefix: string, payload: object) {
   const pkcs8 = process.env.LEASE_PRIVATE_KEY;
   if (!pkcs8) throw new Error("LEASE_PRIVATE_KEY is not set in the Convex environment");
   const key = await crypto.subtle.importKey("pkcs8", fromBase64(pkcs8), { name: "ECDSA", namedCurve: "P-256" }, false, [
     "sign",
   ]);
   const body = base64url(enc.encode(JSON.stringify(payload)));
-  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(SECOND_FACTOR_PROOF_PREFIX + body));
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(prefix + body));
   return `${body}.${base64url(new Uint8Array(sig))}`;
 }

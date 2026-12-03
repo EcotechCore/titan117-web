@@ -25,6 +25,8 @@ export default defineSchema({
     deletionStoppedRenewal: v.optional(v.boolean()),
     // "Revoke all devices" (decisions §64.8): laptops unlink their chat channels and rotate their keys when they see it.
     remoteRevokedAllAt: v.optional(v.number()),
+    // The last proof for a secret file (decisions §75): the next needs a second factor newer than it.
+    secretProofAt: v.optional(v.number()),
     // Staff (role admin) confirmed a fresh second factor at this time (decisions §65.8); admits them for 8 hours.
     staffSecondFactorAt: v.optional(v.number()),
     // Sync between laptops (decisions §65.5–6): the sync key's current generation, when a laptop last

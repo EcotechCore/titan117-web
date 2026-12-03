@@ -6,11 +6,14 @@ import {
   importPrivateKey,
   open,
   pairingCode,
+  joinFileParts,
   parseCommand,
   parseCommandEnvelope,
   publicKeyOf,
   safeFileName,
   seal,
+  toBase64Url,
+  unknownCommandId,
   type SealHeader,
 } from "./remote.js";
 
@@ -90,6 +93,7 @@ describe("sealing", () => {
 
 describe("commands", () => {
   it("accepts every known type and refuses others", () => {
+    const proof = `${"a".repeat(40)}.${"b".repeat(86)}`;
     const samples: Record<(typeof REMOTE_COMMAND_TYPES)[number], unknown> = {
       "task.start": { type: "task.start", text: "Summarise my inbox" },
       "task.reply": { type: "task.reply", taskId: "t_1", text: "Shorter, please" },
@@ -99,8 +103,21 @@ describe("commands", () => {
       "task.cancel": { type: "task.cancel", taskId: "t_1" },
       "file.add": { type: "file.add", name: "notes.txt", data: "aGk=" },
       "choices.get": { type: "choices.get" },
+      "file.find": { type: "file.find", query: "invoice", proof },
+      "file.get": { type: "file.get", fileId: "f_1", from: 0, proof },
     };
     for (const type of REMOTE_COMMAND_TYPES) expect(parseCommand(samples[type])).not.toBeNull();
+    // Files (decisions §75): an id, never a path, and never without a proof.
+    expect(parseCommand({ type: "file.get", fileId: "../../x", from: 0, proof })).toBeNull();
+    expect(parseCommand({ type: "file.get", path: "C:/x", from: 0, proof })).toBeNull();
+    expect(parseCommand({ type: "file.get", fileId: "f_1", from: -1, proof })).toBeNull();
+    expect(parseCommand({ type: "file.get", fileId: "f_1", from: 0 })).toBeNull();
+    expect(parseCommand({ type: "file.find", query: "invoice" })).toBeNull();
+    expect(parseCommand({ type: "file.find", query: " a ", proof })).toBeNull();
+    const env = { v: 1, id: "c_1", sentAt: 1000, expiresAt: 5000 };
+    expect(unknownCommandId({ ...env, command: { type: "later.thing" } }, 2000)).toBe("c_1");
+    expect(unknownCommandId({ ...env, command: { type: "task.list" } }, 2000)).toBeNull();
+    expect(unknownCommandId({ ...env, command: { type: "later.thing" } }, 6000)).toBeNull();
     expect(parseCommand({ type: "shell.run", command: "dir" })).toBeNull();
     expect(parseCommand({ type: "approval.answer", approvalId: "a_1", answer: "always" })).toBeNull();
     expect(parseCommand({ type: "task.get", taskId: "../x" })).toBeNull();
@@ -112,6 +129,18 @@ describe("commands", () => {
     expect(parseCommand({ type: "task.reply", taskId: "t_1", text: "" })).toBeNull();
     expect(parseCommand({ type: "task.reply", taskId: "../x", text: "hi" })).toBeNull();
     expect(parseCommand({ type: "task.reply", taskId: "t_1", text: "x".repeat(20_001) })).toBeNull();
+  });
+
+  it("joins a file only when every part is there and the whole matches its hash", async () => {
+    const sha256 = toBase64Url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("hello"))));
+    const part = (n: number, data: string) => ({ type: "filePart" as const, fileId: "f", name: "a.txt", secret: false, part: n, parts: 2, sha256, data: btoa(data) });
+    const join = async (...list: ReturnType<typeof part>[]) => {
+      const out = await joinFileParts(new Map(list.map((p) => [p.part, p])));
+      return out && new TextDecoder().decode(out);
+    };
+    expect(await join(part(1, "lo"), part(0, "hel"))).toBe("hello");
+    expect(await join(part(0, "hel"))).toBeNull();
+    expect(await join(part(0, "hel"), part(1, "LO"))).toBeNull();
   });
 
   it("refuses expired envelopes and other protocol versions", () => {

@@ -487,3 +487,78 @@ describe("a second factor for a laptop-only answer (decisions §65.7)", () => {
     ).rejects.toThrowError("FORBIDDEN");
   });
 });
+
+describe("getting files (decisions §75)", () => {
+  async function signing() {
+    const pair = (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"])) as CryptoKeyPair;
+    const pkcs8 = new Uint8Array(await crypto.subtle.exportKey("pkcs8", pair.privateKey));
+    vi.stubEnv("LEASE_PRIVATE_KEY", btoa(String.fromCharCode(...pkcs8)));
+    return pair.publicKey;
+  }
+  const b64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+
+  it("needs a fresh second factor and this account's own paired device", async () => {
+    const t = setup();
+    const { as, browserKey, laptopKey } = await pairedSetup(t);
+    await signing();
+    const ask = (deviceKey: string, extra = {}) => as.action(api.remote.filesProof, { deviceKey, sessionToken: FAKE_SESSION, ...extra });
+    await expect(ask(laptopKey.publicKey)).rejects.toThrowError("FORBIDDEN");
+    await expect(ask(browserKey.publicKey, { secretFile: "../x" })).rejects.toThrowError("FORBIDDEN");
+    await user(t, "user_2");
+    await expect(
+      t.withIdentity(identity("user_2")).action(api.remote.filesProof, { deviceKey: browserKey.publicKey, sessionToken: FAKE_SESSION }),
+    ).rejects.toThrowError("FORBIDDEN");
+    vi.stubEnv("REMOTE_TWO_FACTOR", "");
+    await expect(ask(browserKey.publicKey)).rejects.toThrowError("FORBIDDEN");
+  });
+
+  it("signs reading for ten minutes, and one secret file at a time, each over the files prefix", async () => {
+    const t = setup();
+    const { as, userId, browserKey } = await pairedSetup(t);
+    const key = await signing();
+    const ask = (extra = {}) => as.action(api.remote.filesProof, { deviceKey: browserKey.publicKey, sessionToken: FAKE_SESSION, ...extra });
+    const read = async (proof: string) => {
+      const [body, sig] = proof.split(".");
+      const ok = (prefix: string) =>
+        crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, b64(sig!) as BufferSource, new TextEncoder().encode(prefix + body) as BufferSource);
+      expect(await ok("titan117 files|")).toBe(true);
+      expect(await ok("titan117 second-factor|")).toBe(false);
+      return JSON.parse(new TextDecoder().decode(b64(body!)));
+    };
+    const base = { v: 1, kind: "files", sub: userId, key: browserKey.publicKey, iat: T0 };
+    expect(await read((await ask()).proof)).toEqual({ ...base, scope: "read", exp: T0 + 10 * 60_000 });
+    expect(await read((await ask({ secretFile: "f_1" })).proof)).toEqual({ ...base, scope: "secret:f_1", exp: T0 + 2 * 60_000 });
+    // The same second factor doesn't open another secret file.
+    await expect(ask({ secretFile: "f_2" })).rejects.toThrowError("RATE_LIMITED");
+    vi.setSystemTime(T0 + 131_000);
+    await ask({ secretFile: "f_2" });
+  });
+
+  it("parts of a file expire in minutes, come within what a function may read, and go once read", async () => {
+    const t = setup();
+    const { as, laptopKey, browserKey } = await pairedSetup(t);
+    const big = "A".repeat(900_000);
+    const part = () => ({ to: browserKey.publicKey, kind: "event", msgId: randomId(), sealed: big, ttlMs: 5 * 60_000 });
+    // 100 messages read before don't hide new ones.
+    for (let i = 0; i < 3; i++) {
+      await sync(t, { on: true, outgoing: Array.from({ length: 40 }, () => ({ ...part(), sealed: "A".repeat(2000) })) });
+      const got = await as.query(api.remote.inbox, { key: browserKey.publicKey });
+      await as.mutation(api.remote.ack, { key: browserKey.publicKey, ids: got.messages.map((m) => m.id) });
+    }
+    for (let i = 0; i < 3; i++) await sync(t, { on: true, outgoing: Array.from({ length: 5 }, part) });
+    const got = await as.query(api.remote.inbox, { key: browserKey.publicKey });
+    expect(got.messages).toHaveLength(9);
+    await as.mutation(api.remote.ack, { key: browserKey.publicKey, ids: got.messages.map((m) => m.id) });
+    expect((await as.query(api.remote.inbox, { key: browserKey.publicKey })).messages).toHaveLength(6);
+    vi.setSystemTime(T0 + 5 * 60_000 + 1000);
+    expect((await as.query(api.remote.inbox, { key: browserKey.publicKey })).messages).toHaveLength(0);
+    await t.mutation(internal.remote.prune, {});
+    const left = await t.run(async (ctx) => (await ctx.db.query("remoteMessages").collect()).filter((m) => m.sealed));
+    expect(left).toHaveLength(0);
+    // A request for a file waits minutes too.
+    const msgId = randomId();
+    await as.mutation(api.remote.send, { from: browserKey.publicKey, to: laptopKey.publicKey, msgId, sealed: "A".repeat(2000), ttlMs: 60_000 });
+    vi.setSystemTime(T0 + 7 * 60_000);
+    expect((await sync(t, { on: true })).body.inbox).toHaveLength(0);
+  });
+});
