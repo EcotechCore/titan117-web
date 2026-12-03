@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 3 Dec 2026 · Free actions, and AI takes over (shared docs)
+
+Decisions §73, guardrails and the owner checklist. No web code: the phone and web send the same task command.
+
 ### 3 Dec 2026 · Cheaper steps, cost limits, keep computer awake (shared docs)
 
 Decisions §72, guardrails and the owner checklist. No web code: the limits are the laptop's, and the credits proxy already lets cache marks on text through and charges what the call cost.
