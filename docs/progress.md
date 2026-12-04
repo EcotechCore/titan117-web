@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 4 Dec 2026 · Paid evals (shared docs)
+
+Decisions §74.9 (the learning trial with real models) and the owner checklist. No web code.
+
 ### 4 Dec 2026 · Your rules (shared docs)
 
 Decisions §77, guardrails, security and the owner checklist. No web code.
