@@ -25,6 +25,8 @@ export default defineSchema({
     deletionStoppedRenewal: v.optional(v.boolean()),
     // "Revoke all devices" (decisions §64.8): laptops unlink their chat channels and rotate their keys when they see it.
     remoteRevokedAllAt: v.optional(v.number()),
+    // The last proof for a secret file (decisions §75): the next needs a second factor newer than it.
+    secretProofAt: v.optional(v.number()),
     // Staff (role admin) confirmed a fresh second factor at this time (decisions §65.8); admits them for 8 hours.
     staffSecondFactorAt: v.optional(v.number()),
     // Sync between laptops (decisions §65.5–6): the sync key's current generation, when a laptop last
@@ -339,7 +341,8 @@ export default defineSchema({
    */
   creditBuckets: defineTable({
     userId: v.id("users"),
-    kind: v.union(v.literal("monthly"), v.literal("rollover"), v.literal("topup")),
+    // "debt": what a call cost beyond the balance (decisions §71); taken from the next credits.
+    kind: v.union(v.literal("monthly"), v.literal("rollover"), v.literal("topup"), v.literal("debt")),
     granted: v.number(),
     remaining: v.number(),
     expiresAt: v.number(),
@@ -365,7 +368,15 @@ export default defineSchema({
     credits: v.optional(v.number()),
     // A video job's id at OpenRouter (decisions §59.10): charged when the job ends, polled only by its owner.
     jobId: v.optional(v.string()),
+    // Credits set aside for this call until it is charged, and whose (decisions §71).
+    heldFrom: v.optional(v.id("users")),
+    held: v.optional(v.number()),
+    // What is charged if the call's real cost can never be found: the part we know was sent.
+    sure: v.optional(v.number()),
+    // OpenRouter's id for the call, to find its cost later if the proxy was cut off.
+    generationId: v.optional(v.string()),
   })
+    .index("by_held_open", ["heldFrom", "settledAt"])
     .index("by_payer", ["payerId"])
     .index("by_user_open", ["userId", "settledAt"])
     .index("by_job", ["jobId"])
@@ -380,6 +391,7 @@ export default defineSchema({
       v.literal("upgrade"),
       v.literal("topup"),
       v.literal("usage"),
+      v.literal("overrun"),
       v.literal("expired"),
     ),
     // For usage: the proxy's request id, so a retried charge counts once. Never prompt content.

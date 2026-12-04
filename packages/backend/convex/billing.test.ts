@@ -190,7 +190,8 @@ describe("plans from the webhook", () => {
 
     // A new subscription brings the top-up back.
     await apply(t, sub({ userId, subscriptionId: "sub_2", periodStart: Date.now(), periodEnd: addMonths(Date.now(), 1) }));
-    expect(await credits(t, userId)).toEqual({ monthly: 700, rollover: 0, topup: 1000 });
+    // The 5 credits that couldn't be charged while locked are repaid first (decisions §71).
+    expect(await credits(t, userId)).toEqual({ monthly: 695, rollover: 0, topup: 1000 });
   });
 
   it("an old subscription ending doesn't remove a newer active one", async () => {

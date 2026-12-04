@@ -18,12 +18,13 @@ const PRICE: Record<PlanId, Record<BillingInterval, number>> = {
   team: { month: 20, year: 200 },
   agency: { month: 30, year: 300 },
 };
-const TOPUP_PRICE: Record<TopupId, number> = { topup_1000: 10, topup_2750: 25, topup_6000: 50 };
+const TOPUP_PRICE: Record<TopupId, number> = { topup_1000: 10, topup_2500: 25, topup_5000: 50 };
 
 const REASONS: Record<string, string> = {
   monthly: "Monthly credits",
   upgrade: "Upgrade",
   topup: "Top-up",
+  overrun: "Repaid from an earlier call",
   usage: "Cloud usage",
   expired: "Expired",
 };

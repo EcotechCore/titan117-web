@@ -8,7 +8,7 @@
 import { api } from "@titan117/backend/api";
 import { ConvexHttpClient } from "convex/browser";
 
-import { config, error, notConfigured, UNKNOWN_COST_USD } from "../../_lib/credits";
+import { config, error, notConfigured } from "../../_lib/credits";
 import { readVideoEvent, verifySignature } from "../../_lib/webhook";
 
 const MAX_BODY_BYTES = 256 * 1024;
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   const event = readVideoEvent(raw);
   // Signed, but not an ending we charge for: accepted, nothing to do.
   if (!event) return Response.json({ ok: true });
-  const costUsd = event.costUsd ?? (event.status === "completed" ? UNKNOWN_COST_USD : 0);
+  const costUsd = event.costUsd ?? (event.status === "completed" ? "held" : 0);
   let found: boolean;
   try {
     ({ found } = await new ConvexHttpClient(cfg.convexUrl).mutation(api.proxy.settleJob, {

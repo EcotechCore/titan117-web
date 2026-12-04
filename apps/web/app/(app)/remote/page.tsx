@@ -14,6 +14,7 @@ import { useAuth, useReverification } from "@clerk/nextjs";
 import { api } from "@titan117/backend/api";
 import type { Id } from "@titan117/backend/dataModel";
 import {
+  FILE_MESSAGE_TTL_MS,
   REMOTE_MAX_FILE_BYTES,
   REMOTE_MESSAGE_TTL_MS,
   REMOTE_PROTOCOL_VERSION,
@@ -45,6 +46,8 @@ import {
   type TrustedLaptop,
 } from "@/lib/remote-keys";
 
+import { GetFiles } from "./files";
+
 interface LaptopState {
   tasks: RemoteTask[];
   approvals: RemoteApproval[];
@@ -55,9 +58,11 @@ interface LaptopState {
   shares: Extract<RemoteEvent, { type: "share" }>[];
   /** The laptop's agents and models; null until it answers (older laptops don't). */
   choices: RemoteChoices | null;
+  /** Whether files can be fetched (decisions §75): undefined until it says, null from a laptop that can't. */
+  files: { on: boolean; secrets: boolean } | null | undefined;
 }
 
-const empty = (): LaptopState => ({ tasks: [], approvals: [], details: {}, alerts: [], problems: [], shares: [], choices: null });
+const empty = (): LaptopState => ({ tasks: [], approvals: [], details: {}, alerts: [], problems: [], shares: [], choices: null, files: undefined });
 
 /** Opens the phone's share sheet with the post's text and pictures; copies the text where sharing isn't offered. */
 async function sharePost(post: Extract<RemoteEvent, { type: "share" }>): Promise<string> {
@@ -90,16 +95,18 @@ const STATUS: Record<string, string> = {
   error: "Failed",
 };
 
-/** A command sealed from this browser's key to the laptop's (decisions §64.3), with a fresh id and a 24-hour expiry. */
+/** A command sealed from this browser's key to the laptop's (decisions §64.3), with a fresh id and a 24-hour expiry (minutes for a file). */
 async function sealCommand(me: DeviceKey, to: string, command: RemoteCommand) {
+  const file = command.type === "file.find" || command.type === "file.get";
+  const id = randomId();
   const header: SealHeader = { v: REMOTE_PROTOCOL_VERSION, from: me.publicKey, to, kind: "command", id: randomId() };
   const now = Date.now();
   const sealed = await seal(
     header,
-    { v: REMOTE_PROTOCOL_VERSION, id: randomId(), sentAt: now, expiresAt: now + REMOTE_MESSAGE_TTL_MS, command },
+    { v: REMOTE_PROTOCOL_VERSION, id, sentAt: now, expiresAt: now + (file ? FILE_MESSAGE_TTL_MS : REMOTE_MESSAGE_TTL_MS), command },
     me.privateKey,
   );
-  return { from: me.publicKey, to, msgId: header.id, sealed };
+  return { id, message: { from: me.publicKey, to, msgId: header.id, sealed, ...(file ? { ttlMs: FILE_MESSAGE_TTL_MS } : {}) } };
 }
 
 function errorText(error: unknown) {
@@ -119,6 +126,7 @@ export default function Remote() {
   const send = useMutation(api.remote.send);
   const { getToken } = useAuth();
   const secondFactorProof = useAction(api.remote.secondFactorProof);
+  const filesProof = useAction(api.remote.filesProof);
   const ack = useMutation(api.remote.ack);
   const revokeAll = useMutation(api.remote.revokeAll);
   const pushKey = useQuery(api.remote.pushKey, isAuthenticated ? {} : "skip");
@@ -152,12 +160,22 @@ export default function Remote() {
     };
   }, []);
 
+  // The files panel hears the shown laptop's answers first.
+  const filesListener = useRef<((event: RemoteEvent) => boolean) | null>(null);
+  const shownLaptop = useRef<string | null>(null);
+  const listenForFiles = useCallback((listener: ((event: RemoteEvent) => boolean) | null) => {
+    filesListener.current = listener;
+  }, []);
+
   const apply = useCallback((laptop: string, event: RemoteEvent) => {
+    if (laptop === shownLaptop.current && filesListener.current?.(event)) return;
+    if (event.type === "files" || event.type === "filePart") return;
     setStates((all) => {
       const s = { ...(all[laptop] ?? empty()) };
       if (event.type === "state") {
         s.tasks = event.tasks;
         s.approvals = event.approvals;
+        s.files = event.files ?? null;
       } else if (event.type === "task") {
         s.details = { ...s.details, [event.task.id]: { task: event.task, steps: event.steps, result: event.result, talk: event.talk } };
         s.approvals = [...s.approvals.filter((a) => a.taskId !== event.task.id), ...event.approvals];
@@ -217,16 +235,17 @@ export default function Remote() {
 
   const target = current?.trusted && current.publicKey ? current.publicKey : null;
   /** True once it's on its way to the laptop. */
-  async function command(cmd: RemoteCommand): Promise<boolean> {
-    if (!me || !target) return false;
+  async function command(cmd: RemoteCommand): Promise<string | null> {
+    if (!me || !target) return null;
     setBusy(true);
     setProblem(null);
     try {
-      await send(await sealCommand(me, target, cmd));
-      return true;
+      const { id, message } = await sealCommand(me, target, cmd);
+      await send(message);
+      return id;
     } catch (error) {
       setProblem(errorText(error));
-      return false;
+      return null;
     } finally {
       setBusy(false);
     }
@@ -254,6 +273,33 @@ export default function Remote() {
       setProblem(errorText(error));
     }
   }
+
+  // Getting files (decisions §75): a proof to look through them, or for one secret file with a factor given for it.
+  const proveFiles = useReverification(async (secretFile?: string) => {
+    if (!me) throw new Error("This browser isn't paired.");
+    const sessionToken = await getToken({ skipCache: true });
+    if (!sessionToken) throw new Error("Not signed in.");
+    try {
+      return await filesProof({ deviceKey: me.publicKey, sessionToken, ...(secretFile ? { secretFile } : {}) });
+    } catch (error) {
+      if (error instanceof ConvexError && error.data === "FORBIDDEN") return needsSecondFactor(secretFile ? 1 : 10);
+      throw error;
+    }
+  });
+  async function filesSecondFactor(secretFile?: string) {
+    try {
+      const result = await proveFiles(secretFile);
+      if (result && "proof" in result) return result;
+      return "That needs two-factor sign-in switched on in your profile.";
+    } catch (error) {
+      if (error instanceof ConvexError && error.data === "RATE_LIMITED")
+        return "Wait two minutes before the next secret file, then give your second factor again.";
+      return "The second-factor check didn't finish. Try again.";
+    }
+  }
+  useEffect(() => {
+    shownLaptop.current = target;
+  }, [target]);
 
   // The effect below always calls the latest one.
   const latestCommand = useRef(command);
@@ -622,6 +668,17 @@ export default function Remote() {
             ))}
           </section>
         </>
+      )}
+
+      {current?.trusted && current.publicKey && (
+        <GetFiles
+          key={current.publicKey}
+          laptop={current}
+          offer={state.files}
+          ask={command}
+          prove={filesSecondFactor}
+          listen={listenForFiles}
+        />
       )}
 
       {me && pushKey && usable.some((l) => l.trusted) && (

@@ -294,17 +294,17 @@ describe("the credits proxy with a device token", () => {
     };
     const tokenHash = await sha256Hex(token);
     await expect(
-      t.mutation(api.proxy.beginForDevice, { proxySecret: PROXY_SECRET, tokenHash, model: "m" }),
+      t.mutation(api.proxy.beginForDevice, { proxySecret: PROXY_SECRET, tokenHash, model: "m", quote: { fixedUsd: 0.01, outputUsd: 0.0001, maxOutput: 500, minOutput: 100, sureUsd: 0.01 } }),
     ).resolves.toMatchObject({ credits: 700 });
     await expect(
-      t.mutation(api.proxy.beginForDevice, { proxySecret: "wrong".padEnd(48, "x"), tokenHash, model: "m" }),
+      t.mutation(api.proxy.beginForDevice, { proxySecret: "wrong".padEnd(48, "x"), tokenHash, model: "m", quote: { fixedUsd: 0.01, outputUsd: 0.0001, maxOutput: 500, minOutput: 100, sureUsd: 0.01 } }),
     ).rejects.toThrowError("FORBIDDEN");
     await expect(
-      t.mutation(api.proxy.beginForDevice, { proxySecret: PROXY_SECRET, tokenHash: "0".repeat(64), model: "m" }),
+      t.mutation(api.proxy.beginForDevice, { proxySecret: PROXY_SECRET, tokenHash: "0".repeat(64), model: "m", quote: { fixedUsd: 0.01, outputUsd: 0.0001, maxOutput: 500, minOutput: 100, sureUsd: 0.01 } }),
     ).rejects.toThrowError("UNAUTHENTICATED");
     await t.withIdentity(identity("user_1")).mutation(api.devices.revoke, { deviceId });
     await expect(
-      t.mutation(api.proxy.beginForDevice, { proxySecret: PROXY_SECRET, tokenHash, model: "m" }),
+      t.mutation(api.proxy.beginForDevice, { proxySecret: PROXY_SECRET, tokenHash, model: "m", quote: { fixedUsd: 0.01, outputUsd: 0.0001, maxOutput: 500, minOutput: 100, sureUsd: 0.01 } }),
     ).rejects.toThrowError("UNAUTHENTICATED");
   });
 });

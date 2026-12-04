@@ -15,9 +15,12 @@ import {
   OPENROUTER,
   OPENROUTER_HEADERS,
   openCall,
+  passOn,
+  quoted,
   readBody,
   settle,
 } from "../_lib/credits";
+import { quoteVideo, videoModel } from "../_lib/quote";
 
 export const maxDuration = 60;
 
@@ -28,11 +31,11 @@ export async function POST(request: Request) {
   if (!token) return error(401, "UNAUTHENTICATED", "Sign in to Titan117 to use credits.");
   const body = await readBody(request);
   if (body instanceof Response) return body;
-  // A caller can't point OpenRouter's webhook anywhere (ours is set below), or reuse someone else's job.
-  delete body.callback_url;
-  delete body.previous_job_id;
-
-  const opened = await openCall(cfg, token, body.model as string);
+  // Only the fields we can price go on: a caller can't point OpenRouter's webhook
+  // anywhere (ours is set below), or reuse someone else's job.
+  const quote = await quoted(async () => quoteVideo(body, await videoModel(body.model as string)));
+  if (quote instanceof Response) return quote;
+  const opened = await openCall(cfg, token, body.model as string, quote.quote);
   if (opened instanceof Response) return opened;
   const { callId } = opened;
 
@@ -43,7 +46,7 @@ export async function POST(request: Request) {
       headers: { Authorization: `Bearer ${cfg.openrouterKey}`, "Content-Type": "application/json", ...OPENROUTER_HEADERS },
       // Our signed webhook charges the job when it ends, even if nobody polls it (§59.13).
       body: JSON.stringify(
-        process.env.PROXY_WEBHOOK_URL ? { ...body, callback_url: process.env.PROXY_WEBHOOK_URL } : body,
+        process.env.PROXY_WEBHOOK_URL ? { ...quote.send(), callback_url: process.env.PROXY_WEBHOOK_URL } : quote.send(),
       ),
     });
   } catch {
@@ -52,15 +55,12 @@ export async function POST(request: Request) {
   }
   if (!upstream.ok) {
     await settle(cfg, callId, 0);
-    return new Response(await upstream.text(), {
-      status: upstream.status,
-      headers: { "Content-Type": upstream.headers.get("content-type") ?? "application/json" },
-    });
+    return await passOn(upstream);
   }
-  const job = (await upstream.json()) as { id?: string; status?: string };
+  const job = (await upstream.json().catch(() => ({}))) as { id?: string; status?: string };
   if (typeof job.id !== "string" || !(await attachJob(cfg, callId, job.id))) {
-    // The job runs at OpenRouter but we can't follow it: charge a little rather than nothing.
-    await settle(cfg, callId, 0.01);
+    // The job runs at OpenRouter but we can't follow it: charge what was set aside.
+    await settle(cfg, callId, "held");
     return error(502, "UPSTREAM", "The video job started but couldn't be followed. Please try again.");
   }
   return Response.json({ id: job.id, status: job.status ?? "pending" }, { status: 202 });

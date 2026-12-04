@@ -90,7 +90,7 @@ export default function PricingPage() {
               What a credit <span className="grad">buys</span>
             </>
           }
-          lead="1 credit = €0.01 of cloud usage at our price: the provider's cost plus 25%. These are estimates for one typical app-builder edit."
+          lead="1 credit = €0.01 of cloud usage at our price: the provider's cost plus 50%. These are estimates for one typical app-builder edit."
         />
         <div className="pad" style={{ paddingTop: 0 }}>
           <div className="table-wrap rv">
@@ -105,16 +105,16 @@ export default function PricingPage() {
               <tbody>
                 <tr>
                   <td>Cheap open coder (DeepSeek, Qwen Coder)</td>
-                  <td>about 2</td>
+                  <td>about 3</td>
                   <td>
-                    <b>about 750</b>
+                    <b>about 500</b>
                   </td>
                 </tr>
                 <tr>
                   <td>Strongest models</td>
-                  <td>about 17</td>
+                  <td>about 21</td>
                   <td>
-                    <b>about 90</b>
+                    <b>about 70</b>
                   </td>
                 </tr>
                 <tr>
@@ -144,9 +144,9 @@ export default function PricingPage() {
         />
         <div className="topups">
           {[
-            ["1,000 credits", "€10", "€0.010 per credit"],
-            ["2,750 credits", "€25", "€0.009 per credit"],
-            ["6,000 credits", "€50", "€0.0083 per credit"],
+            ["1,000 credits", "€10", "€0.01 per credit"],
+            ["2,500 credits", "€25", "€0.01 per credit"],
+            ["5,000 credits", "€50", "€0.01 per credit"],
           ].map(([credits, price, per]) => (
             <div key={credits} className="topup rv">
               <span className="eyebrow">{credits}</span>

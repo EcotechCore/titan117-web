@@ -1,9 +1,11 @@
 /**
  * The credits proxy (decisions §12, architecture §5): an OpenAI-compatible
  * chat completions endpoint the desktop engine calls with the user's own
- * device token (or a web sign-in token). It checks the plan and credits in Convex, forwards the call
- * to OpenRouter with our one server-side key, streams the answer back, and
- * charges OpenRouter's cost × 1.25 in credits when the call ends.
+ * device token (or a web sign-in token). It works out what the call may cost
+ * at most, sets that aside in Convex, shortens the answer to what the credits
+ * pay for, forwards the call to OpenRouter with our one server-side key,
+ * streams the answer back, and charges OpenRouter's cost with our margin when
+ * the call ends, also when the caller hangs up (decisions §71).
  *
  * Prompts and answers pass through and are never stored or logged (§32).
  * OpenRouter facts used here (checked 15 Nov 2026): every response carries
@@ -13,6 +15,7 @@
 import { after } from "next/server";
 
 import {
+  attachGeneration,
   bearer,
   config,
   error,
@@ -21,12 +24,16 @@ import {
   OPENROUTER,
   OPENROUTER_HEADERS,
   openCall,
+  passOn,
+  quoted,
   readBody,
   settle as charge,
-  UNKNOWN_COST_USD,
 } from "../../_lib/credits";
+import { chatModel, quoteChat } from "../../_lib/quote";
 
 export const maxDuration = 300;
+/** Stop the model a little before our own time is up, so the call can still be charged. */
+const UPSTREAM_MS = 255_000;
 
 export async function POST(request: Request) {
   const cfg = config();
@@ -38,17 +45,21 @@ export async function POST(request: Request) {
   const body = await readBody(request);
   if (body instanceof Response) return body;
 
-  const opened = await openCall(cfg, token, body.model as string);
+  const quote = await quoted(async () => quoteChat(body, await chatModel(body.model as string)));
+  if (quote instanceof Response) return quote;
+  const opened = await openCall(cfg, token, body.model as string, quote.quote);
   if (opened instanceof Response) return opened;
-  const { callId } = opened;
+  const { callId, maxOutput, left } = opened;
 
   let settled: Promise<unknown> | null = null;
-  const settle = (costUsd: number) => (settled ??= charge(cfg, callId, costUsd));
+  const settle = (costUsd: number | "held") => (settled ??= charge(cfg, callId, costUsd));
   let finished!: () => void;
   const done = new Promise<void>((resolve) => (finished = resolve));
   // Keep the function alive until the call is charged, even after the client has gone.
   after(() => done);
 
+  // Not the caller's signal: hanging up before the answer begins must not hide what the call cost.
+  const stop = AbortSignal.timeout(UPSTREAM_MS);
   let upstream: Response;
   try {
     upstream = await fetch(`${OPENROUTER}/chat/completions`, {
@@ -58,11 +69,12 @@ export async function POST(request: Request) {
         "Content-Type": "application/json",
         ...OPENROUTER_HEADERS,
       },
-      body: JSON.stringify(body),
-      signal: request.signal,
+      body: JSON.stringify(quote.send(maxOutput)),
+      signal: stop,
     });
   } catch {
-    await settle(0);
+    // Timed out: it ran, and without an id its cost can't be found. Never reached: nothing to pay.
+    await settle(stop.aborted ? "held" : 0);
     finished();
     return error(502, "UPSTREAM", "Couldn't reach the model provider. Please try again.");
   }
@@ -71,26 +83,33 @@ export async function POST(request: Request) {
   if (!upstream.ok || !upstream.body) {
     await settle(0);
     finished();
-    return new Response(await upstream.text(), {
-      status: upstream.status,
-      headers: { "Content-Type": upstream.headers.get("content-type") ?? "application/json" },
-    });
+    return await passOn(upstream);
   }
 
+  const headerId = upstream.headers.get("x-generation-id");
   if (!(upstream.headers.get("content-type") ?? "").includes("text/event-stream")) {
-    const json = (await upstream.json()) as { id?: string; usage?: { cost?: number } };
-    const cost = json.usage?.cost ?? (await lookupCost(json.id ?? null, cfg.openrouterKey)) ?? UNKNOWN_COST_USD;
-    await settle(cost);
+    let json: { id?: string; usage?: { cost?: number } };
+    try {
+      json = (await upstream.json()) as typeof json;
+    } catch {
+      await settle((await lookupCost(headerId, cfg.openrouterKey)) ?? "held");
+      finished();
+      return error(502, "UPSTREAM", "The model provider's answer broke off. Please try again.");
+    }
+    await settle(json.usage?.cost ?? (await lookupCost(json.id ?? headerId, cfg.openrouterKey)) ?? "held");
     finished();
-    return Response.json(json);
+    return Response.json(json, { headers: { "X-Titan117-Credits-Left": String(left) } });
   }
 
   // Streaming: pass every byte through, reading the generation id and the cost on the way.
   const reader = upstream.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
-  let generationId: string | null = null;
+  let generationId: string | null = headerId;
   let cost: number | null = null;
+  // The provider said it failed, before giving the call an id: nothing ran.
+  let failed = false;
+  let attached: Promise<void> = attachGeneration(cfg, callId, headerId);
 
   const scan = (chunk: Uint8Array) => {
     buffer += decoder.decode(chunk, { stream: true });
@@ -102,8 +121,12 @@ export async function POST(request: Request) {
       const data = line.slice(5).trim();
       if (data === "[DONE]") continue;
       try {
-        const event = JSON.parse(data) as { id?: string; usage?: { cost?: number } };
-        if (event.id) generationId ??= event.id;
+        const event = JSON.parse(data) as { id?: string; usage?: { cost?: number }; error?: unknown };
+        if (event.error) failed = true;
+        if (event.id && !generationId) {
+          generationId = event.id;
+          attached = attachGeneration(cfg, callId, event.id);
+        }
         if (typeof event.usage?.cost === "number") cost = event.usage.cost;
       } catch {
         // Not JSON (a keep-alive comment); passed through as it is.
@@ -111,10 +134,19 @@ export async function POST(request: Request) {
     }
   };
 
-  const finish = async (complete: boolean) => {
-    const known = complete && cost !== null ? cost : (cost ?? (await lookupCost(generationId, cfg.openrouterKey)));
-    await settle(known ?? UNKNOWN_COST_USD);
-    finished();
+  let ended = false;
+  const finish = async () => {
+    if (ended) return;
+    ended = true;
+    try {
+      await attached;
+      const known = cost ?? (await lookupCost(generationId, cfg.openrouterKey));
+      // With an id the cost is looked up again later (`reclaim`), the credits staying set aside until then.
+      if (known !== null) await settle(known);
+      else if (!generationId) await settle(failed ? 0 : "held");
+    } finally {
+      finished();
+    }
   };
 
   const stream = new ReadableStream<Uint8Array>({
@@ -123,20 +155,20 @@ export async function POST(request: Request) {
         const { done: end, value } = await reader.read();
         if (end) {
           controller.close();
-          await finish(true);
+          await finish();
           return;
         }
         scan(value);
         controller.enqueue(value);
       } catch {
         controller.error(new Error("upstream stream failed"));
-        await finish(false);
+        await finish();
       }
     },
     async cancel() {
       // The client went away: stop the model, then charge what it had done.
       await reader.cancel().catch(() => {});
-      await finish(false);
+      await finish();
     },
   });
 
@@ -145,6 +177,7 @@ export async function POST(request: Request) {
       "Content-Type": "text/event-stream; charset=utf-8",
       "Cache-Control": "no-cache, no-transform",
       Connection: "keep-alive",
+      "X-Titan117-Credits-Left": String(left),
     },
   });
 }

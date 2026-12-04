@@ -88,10 +88,11 @@ export function planLookupKey(plan: PlanId, interval: BillingInterval) {
   return `titan117_${plan}_${interval}`;
 }
 
+/** The same price per credit in every pack: 0.01 (decisions §71). */
 export const TOPUPS = [
   { id: "topup_1000", credits: 1_000 },
-  { id: "topup_2750", credits: 2_750 },
-  { id: "topup_6000", credits: 6_000 },
+  { id: "topup_2500", credits: 2_500 },
+  { id: "topup_5000", credits: 5_000 },
 ] as const;
 export type TopupId = (typeof TOPUPS)[number]["id"];
 
@@ -99,8 +100,12 @@ export function topupLookupKey(id: TopupId) {
   return `titan117_${id}`;
 }
 
-/** 1 credit = 0.01 of cloud usage at our price: provider cost × 1.25, rounded up (pricing.md). */
-export const CREDIT_MARKUP = 1.25;
+/**
+ * 1 credit = 0.01 of cloud usage at our price: provider cost × 1.5, rounded up
+ * (pricing.md, decisions §71). The margin pays OpenRouter's fee on our own
+ * top-ups and the payment fees on the user's, with some left.
+ */
+export const CREDIT_MARKUP = 1.5;
 export function creditsForCost(providerCostUsd: number) {
   if (!(providerCostUsd > 0)) return 0;
   return Math.ceil(Math.round(providerCostUsd * CREDIT_MARKUP * 100 * 1e6) / 1e6);

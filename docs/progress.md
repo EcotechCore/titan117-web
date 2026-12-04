@@ -32,6 +32,42 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 4 Dec 2026 · Paid evals (shared docs)
+
+Decisions §74.9 (the learning trial with real models) and the owner checklist. No web code.
+
+### 4 Dec 2026 · Your rules (shared docs)
+
+Decisions §77, guardrails, security and the owner checklist. No web code.
+
+### 3 Dec 2026 · Events and connectors (shared docs)
+
+Decisions §76, external-services rows, guardrails, security and the owner checklist. No web code.
+
+### 3 Dec 2026 · Getting your own files (decisions §75)
+
+Protocol, the proofs Convex signs, short-lived parts, and "My files" on the Remote page. Fixed: read messages hid newer ones after 100 in an hour.
+
+- **Checks:** typecheck, lint, shared 39 and backend 223 tests. The panel was tried at phone width with a made-up laptop (search, a file in six parts, a secret file closing after a minute). **Not run:** the real page with Clerk's second factor, a real phone, and a deployed Convex.
+
+### 3 Dec 2026 · Learned tasks (shared docs)
+
+Decisions §74, guardrails and the owner checklist. No web code.
+
+### 3 Dec 2026 · Free actions, and AI takes over (shared docs)
+
+Decisions §73, guardrails and the owner checklist. No web code: the phone and web send the same task command.
+
+### 3 Dec 2026 · Cheaper steps, cost limits, keep computer awake (shared docs)
+
+Decisions §72, guardrails and the owner checklist. No web code: the limits are the laptop's, and the credits proxy already lets cache marks on text through and charges what the call cost.
+
+### 3 Dec 2026 · Phase 2: nobody spends more than they bought (web)
+
+Decisions §71 (numbers to be confirmed). Convex sets a call's worst case aside before it starts; the proxy prices chat, images and video from OpenRouter's lists, cuts the answer to the credits, sends only fields it can price, and charges hang-ups and lost calls; an overrun is repaid by the next credits. Margin × 1.5, one price per credit. Pricing page and terms updated.
+
+- **Checks:** typecheck, lint, all tests. Every model on OpenRouter's lists of 3 Dec 2026 was quoted: all chat models with a fixed price, 23 of 30 video models and 65 of 66 image models have one. **Not seen:** a real call through the new proxy, and the Stripe packs.
+
 ### 2 Dec 2026 · Vulnerable dependencies (CI audit)
 
 New advisories failed `pnpm audit --audit-level high` (guardrails §11): overrides in `pnpm-workspace.yaml` to cross-spawn 7.1.2 and ws 8.23.1. Two moderate minimatch advisories remain, below CI's limit.

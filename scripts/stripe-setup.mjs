@@ -59,8 +59,8 @@ const PLANS = [
 ];
 const TOPUPS = [
   { id: "topup_1000", name: "1,000 Titan117 credits", amount: 1000 },
-  { id: "topup_2750", name: "2,750 Titan117 credits", amount: 2500 },
-  { id: "topup_6000", name: "6,000 Titan117 credits", amount: 5000 },
+  { id: "topup_2500", name: "2,500 Titan117 credits", amount: 2500 },
+  { id: "topup_5000", name: "5,000 Titan117 credits", amount: 5000 },
 ];
 
 const products = (await stripe("GET", "/products", { limit: 100 })).data;
