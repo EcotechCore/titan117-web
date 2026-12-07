@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@clerk/backend": "^3.33.1",
+    "@clerk/backend": "^3.36.0",
     "@titan117/shared": "workspace:*",
     "convex": "^1.51.0",
     "convex-helpers": "^0.1.137"
