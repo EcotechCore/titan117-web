@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 7 Dec 2026 · Dependency updates (Dependabot)
+
+Ten Dependabot updates in one pull request: actions/setup-node 7.2.0, @clerk/backend 3.33.1, @clerk/nextjs 7.10.10, convex 1.51.0, convex-helpers 0.1.137, convex-test 0.0.75, vite 8.4.0, vitest 5.1.2, eslint 10.16.0, typescript-eslint 8.74.0. Audit at "high", licences, lint, typecheck, 223 tests and build pass locally. Held: @types/node 25 (#49), because we run Node 24. Sign-in and Convex not tried by hand.
+
 ### 4 Dec 2026 · Paid evals (shared docs)
 
 Decisions §74.9 (the learning trial with real models) and the owner checklist. No web code.
