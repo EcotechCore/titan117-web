@@ -22,6 +22,7 @@ import {
   REMOTE_MAX_SEALED_BYTES,
   REMOTE_MESSAGE_TTL_MS,
   REMOTE_PROTOCOL_VERSION,
+  SCREEN_PROOF_TTL_MS,
   SECOND_FACTOR_PROOF_TTL_MS,
   SECRET_PROOF_TTL_MS,
 } from "@titan117/shared";
@@ -33,7 +34,7 @@ import { internalAction, internalMutation, internalQuery, type MutationCtx, type
 import { planOf } from "./lib/teams";
 import { fail, paidMutation, paidQuery, userAction, userMutation, userQuery } from "./lib/functions";
 import { hasFreshSecondFactor, secondFactorMinutes } from "./lib/secondFactor";
-import { signFilesProof, signSecondFactorProof } from "./lib/tokens";
+import { signFilesProof, signScreenProof, signSecondFactorProof } from "./lib/tokens";
 import { isPushEndpoint, sendPush, vapidPublicKey } from "./lib/webPush";
 
 const MINUTE = 60 * 1000;
@@ -244,6 +245,25 @@ export const filesProof = userAction({
     const exp = now + (secretFile !== undefined ? SECRET_PROOF_TTL_MS : FILES_PROOF_TTL_MS - age * MINUTE);
     const scope = secretFile !== undefined ? `secret:${secretFile}` : "read";
     return { proof: await signFilesProof({ v: 1, kind: "files", sub: ctx.userId, key: deviceKey, scope, iat: now, exp }), expiresAt: exp };
+  },
+});
+
+/**
+ * A proof to see the laptop's screen (decisions §78.4): one paired device,
+ * for what is left of ten minutes after the second factor. App previews
+ * need none.
+ */
+export const screenProof = userAction({
+  args: { deviceKey: v.string(), sessionToken: v.string() },
+  handler: async (ctx, { deviceKey, sessionToken }): Promise<{ proof: string; expiresAt: number }> => {
+    const identity = await ctx.auth.getUserIdentity();
+    const age = identity ? await secondFactorMinutes(sessionToken, identity.subject) : null;
+    if (age === null || age * MINUTE >= SCREEN_PROOF_TTL_MS) fail("FORBIDDEN");
+    const ok: boolean = await ctx.runQuery(internal.remote.proofAllowed, { userId: ctx.userId, deviceKey });
+    if (!ok) fail("FORBIDDEN");
+    const now = Date.now();
+    const exp = now + SCREEN_PROOF_TTL_MS - age * MINUTE;
+    return { proof: await signScreenProof({ v: 1, kind: "screen", sub: ctx.userId, key: deviceKey, iat: now, exp }), expiresAt: exp };
   },
 });
 

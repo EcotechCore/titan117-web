@@ -32,6 +32,18 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 14 Dec 2026 · The web library, shared docs (decisions §79)
+
+Decisions §79.9 (built in the desktop app) and the owner checklist. No web code.
+
+### 14 Dec 2026 · Pictures from your phone: the screen and apps at any size (decisions §78)
+
+Built on the getting-files path (§75): the shared protocol's `screen.list`, `screen.capture` (with a new `ScreenProof`, its own prefix, ten minutes after a second factor) and `app.picture`, and the `screens` and `picture` events; Convex's `remote.screenProof`; the Remote page's **Pictures** panel (the screen, with a choice when there are several, and an app at Phone, Tablet, Desktop or a typed size, one after the other; shown only on the page, no Save). Tests: shared parsing (39), Convex's proof over its own prefix (23 in `remote.test.ts`); all web tests, typecheck and lint pass. Not seen in the browser: `/remote` needs a sign-in and a paired laptop. Deploy order: Convex and the web page before the desktop app.
+
+### 14 Dec 2026 · Seeing the screen and the web library (decisions §78, §79)
+
+The owner asked for two things after a look at the code: seeing the laptop's screen from the phone (nothing could do it; only website screenshots through a task) and keeping what Titan reads on the web (pages were cached 15 minutes in memory only, §44.5). Both are written as decisions to confirm: §78 (pictures of the screen and of an app's preview at chosen sizes, free and without daily limits, kept only on the laptop, a second factor for the screen, never in chats) and §79 (a local library of pages with why they were read, searched before paying for a search, never from private tasks). §44.5 points to §79. Owner checklist updated. No web code.
+
 ### 7 Dec 2026 · Dependency updates (Dependabot)
 
 Ten Dependabot updates in one pull request: actions/setup-node 7.2.0, @clerk/backend 3.33.1, @clerk/nextjs 7.10.10, convex 1.51.0, convex-helpers 0.1.137, convex-test 0.0.75, vite 8.4.0, vitest 5.1.2, eslint 10.16.0, typescript-eslint 8.74.0. Audit at "high", licences, lint, typecheck, 223 tests and build pass locally. Held: @types/node 25 (#49), because we run Node 24. Sign-in and Convex not tried by hand.

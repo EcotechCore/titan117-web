@@ -105,6 +105,9 @@ describe("commands", () => {
       "choices.get": { type: "choices.get" },
       "file.find": { type: "file.find", query: "invoice", proof },
       "file.get": { type: "file.get", fileId: "f_1", from: 0, proof },
+      "screen.list": { type: "screen.list" },
+      "screen.capture": { type: "screen.capture", proof },
+      "app.picture": { type: "app.picture", app: "a_1", width: 390, height: 844 },
     };
     for (const type of REMOTE_COMMAND_TYPES) expect(parseCommand(samples[type])).not.toBeNull();
     // Files (decisions §75): an id, never a path, and never without a proof.
@@ -114,6 +117,14 @@ describe("commands", () => {
     expect(parseCommand({ type: "file.get", fileId: "f_1", from: 0 })).toBeNull();
     expect(parseCommand({ type: "file.find", query: "invoice" })).toBeNull();
     expect(parseCommand({ type: "file.find", query: " a ", proof })).toBeNull();
+    // Pictures (decisions §78): the screen needs a proof; an app is an id, at a sane size.
+    expect(parseCommand({ type: "screen.capture" })).toBeNull();
+    expect(parseCommand({ type: "screen.capture", proof, screen: "1" })).toEqual({ type: "screen.capture", proof, screen: "1" });
+    expect(parseCommand({ type: "screen.capture", proof, screen: "\\\\.\\DISPLAY1" })).toBeNull();
+    expect(parseCommand({ type: "app.picture", app: "C:/apps/shop", width: 390, height: 844 })).toBeNull();
+    expect(parseCommand({ type: "app.picture", app: "a_1", width: 100, height: 844 })).toBeNull();
+    expect(parseCommand({ type: "app.picture", app: "a_1", width: 390.5, height: 844 })).toBeNull();
+    expect(parseCommand({ type: "app.picture", app: "a_1", width: 390, height: 99999 })).toBeNull();
     const env = { v: 1, id: "c_1", sentAt: 1000, expiresAt: 5000 };
     expect(unknownCommandId({ ...env, command: { type: "later.thing" } }, 2000)).toBe("c_1");
     expect(unknownCommandId({ ...env, command: { type: "task.list" } }, 2000)).toBeNull();
