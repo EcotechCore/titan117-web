@@ -44,6 +44,10 @@ Built on the getting-files path (§75): the shared protocol's `screen.list`, `sc
 
 The owner asked for two things after a look at the code: seeing the laptop's screen from the phone (nothing could do it; only website screenshots through a task) and keeping what Titan reads on the web (pages were cached 15 minutes in memory only, §44.5). Both are written as decisions to confirm: §78 (pictures of the screen and of an app's preview at chosen sizes, free and without daily limits, kept only on the laptop, a second factor for the screen, never in chats) and §79 (a local library of pages with why they were read, searched before paying for a search, never from private tasks). §44.5 points to §79. Owner checklist updated. No web code.
 
+### 7 Dec 2026 · Dependency updates (Dependabot)
+
+Ten Dependabot updates in one pull request: actions/setup-node 7.2.0, @clerk/backend 3.33.1, @clerk/nextjs 7.10.10, convex 1.51.0, convex-helpers 0.1.137, convex-test 0.0.75, vite 8.4.0, vitest 5.1.2, eslint 10.16.0, typescript-eslint 8.74.0. Audit at "high", licences, lint, typecheck, 223 tests and build pass locally. Held: @types/node 25 (#49), because we run Node 24. Sign-in and Convex not tried by hand.
+
 ### 4 Dec 2026 · Paid evals (shared docs)
 
 Decisions §74.9 (the learning trial with real models) and the owner checklist. No web code.
