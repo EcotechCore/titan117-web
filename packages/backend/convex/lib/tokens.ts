@@ -3,7 +3,15 @@
  * Convex runtime has no Node crypto). Random values are made in actions and
  * HTTP actions, never in queries or mutations, whose randomness is seeded.
  */
-import { FILES_PROOF_PREFIX, SECOND_FACTOR_PROOF_PREFIX, type FilesProof, type LeasePayload, type SecondFactorProof } from "@titan117/shared";
+import {
+  FILES_PROOF_PREFIX,
+  SCREEN_PROOF_PREFIX,
+  SECOND_FACTOR_PROOF_PREFIX,
+  type FilesProof,
+  type LeasePayload,
+  type ScreenProof,
+  type SecondFactorProof,
+} from "@titan117/shared";
 
 const enc = new TextEncoder();
 
@@ -67,6 +75,11 @@ export async function signSecondFactorProof(payload: SecondFactorProof) {
 /** The same for getting files (decisions §75), over its own prefix. */
 export async function signFilesProof(payload: FilesProof) {
   return await signWithPrefix(FILES_PROOF_PREFIX, payload);
+}
+
+/** The same for screen pictures (decisions §78), over its own prefix. */
+export async function signScreenProof(payload: ScreenProof) {
+  return await signWithPrefix(SCREEN_PROOF_PREFIX, payload);
 }
 
 async function signWithPrefix(prefix: string, payload: object) {

@@ -47,6 +47,7 @@ import {
 } from "@/lib/remote-keys";
 
 import { GetFiles } from "./files";
+import { SeePictures } from "./screen";
 
 interface LaptopState {
   tasks: RemoteTask[];
@@ -60,9 +61,11 @@ interface LaptopState {
   choices: RemoteChoices | null;
   /** Whether files can be fetched (decisions §75): undefined until it says, null from a laptop that can't. */
   files: { on: boolean; secrets: boolean } | null | undefined;
+  /** Whether the screen can be pictured (decisions §78): undefined until it says, null from a laptop that can't picture anything. */
+  screen: { on: boolean } | null | undefined;
 }
 
-const empty = (): LaptopState => ({ tasks: [], approvals: [], details: {}, alerts: [], problems: [], shares: [], choices: null, files: undefined });
+const empty = (): LaptopState => ({ tasks: [], approvals: [], details: {}, alerts: [], problems: [], shares: [], choices: null, files: undefined, screen: undefined });
 
 /** Opens the phone's share sheet with the post's text and pictures; copies the text where sharing isn't offered. */
 async function sharePost(post: Extract<RemoteEvent, { type: "share" }>): Promise<string> {
@@ -95,9 +98,9 @@ const STATUS: Record<string, string> = {
   error: "Failed",
 };
 
-/** A command sealed from this browser's key to the laptop's (decisions §64.3), with a fresh id and a 24-hour expiry (minutes for a file). */
+/** A command sealed from this browser's key to the laptop's (decisions §64.3), with a fresh id and a 24-hour expiry (minutes for a file or a picture). */
 async function sealCommand(me: DeviceKey, to: string, command: RemoteCommand) {
-  const file = command.type === "file.find" || command.type === "file.get";
+  const file = ["file.find", "file.get", "screen.list", "screen.capture", "app.picture"].includes(command.type);
   const id = randomId();
   const header: SealHeader = { v: REMOTE_PROTOCOL_VERSION, from: me.publicKey, to, kind: "command", id: randomId() };
   const now = Date.now();
@@ -127,6 +130,7 @@ export default function Remote() {
   const { getToken } = useAuth();
   const secondFactorProof = useAction(api.remote.secondFactorProof);
   const filesProof = useAction(api.remote.filesProof);
+  const screenProof = useAction(api.remote.screenProof);
   const ack = useMutation(api.remote.ack);
   const revokeAll = useMutation(api.remote.revokeAll);
   const pushKey = useQuery(api.remote.pushKey, isAuthenticated ? {} : "skip");
@@ -166,16 +170,22 @@ export default function Remote() {
   const listenForFiles = useCallback((listener: ((event: RemoteEvent) => boolean) | null) => {
     filesListener.current = listener;
   }, []);
+  // The pictures panel hears first: a picture's parts are file parts too (decisions §78).
+  const picturesListener = useRef<((event: RemoteEvent) => boolean) | null>(null);
+  const listenForPictures = useCallback((listener: ((event: RemoteEvent) => boolean) | null) => {
+    picturesListener.current = listener;
+  }, []);
 
   const apply = useCallback((laptop: string, event: RemoteEvent) => {
-    if (laptop === shownLaptop.current && filesListener.current?.(event)) return;
-    if (event.type === "files" || event.type === "filePart") return;
+    if (laptop === shownLaptop.current && (picturesListener.current?.(event) || filesListener.current?.(event))) return;
+    if (["files", "filePart", "picture", "screens"].includes(event.type)) return;
     setStates((all) => {
       const s = { ...(all[laptop] ?? empty()) };
       if (event.type === "state") {
         s.tasks = event.tasks;
         s.approvals = event.approvals;
         s.files = event.files ?? null;
+        s.screen = event.screen ?? null;
       } else if (event.type === "task") {
         s.details = { ...s.details, [event.task.id]: { task: event.task, steps: event.steps, result: event.result, talk: event.talk } };
         s.approvals = [...s.approvals.filter((a) => a.taskId !== event.task.id), ...event.approvals];
@@ -294,6 +304,27 @@ export default function Remote() {
     } catch (error) {
       if (error instanceof ConvexError && error.data === "RATE_LIMITED")
         return "Wait two minutes before the next secret file, then give your second factor again.";
+      return "The second-factor check didn't finish. Try again.";
+    }
+  }
+  // Seeing the screen (decisions §78): one second factor, then ten minutes of pictures.
+  const proveScreen = useReverification(async () => {
+    if (!me) throw new Error("This browser isn't paired.");
+    const sessionToken = await getToken({ skipCache: true });
+    if (!sessionToken) throw new Error("Not signed in.");
+    try {
+      return await screenProof({ deviceKey: me.publicKey, sessionToken });
+    } catch (error) {
+      if (error instanceof ConvexError && error.data === "FORBIDDEN") return needsSecondFactor(10);
+      throw error;
+    }
+  });
+  async function screenSecondFactor() {
+    try {
+      const result = await proveScreen();
+      if (result && "proof" in result) return result;
+      return "That needs two-factor sign-in switched on in your profile.";
+    } catch {
       return "The second-factor check didn't finish. Try again.";
     }
   }
@@ -678,6 +709,17 @@ export default function Remote() {
           ask={command}
           prove={filesSecondFactor}
           listen={listenForFiles}
+        />
+      )}
+
+      {current?.trusted && current.publicKey && (
+        <SeePictures
+          key={`pictures-${current.publicKey}`}
+          laptop={current}
+          offer={state.screen}
+          ask={command}
+          prove={screenSecondFactor}
+          listen={listenForPictures}
         />
       )}
 

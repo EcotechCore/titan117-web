@@ -534,6 +534,31 @@ describe("getting files (decisions §75)", () => {
     await ask({ secretFile: "f_2" });
   });
 
+  it("signs screen pictures for what's left of ten minutes, over the screen prefix, for a paired device only", async () => {
+    const t = setup();
+    const { as, userId, browserKey, laptopKey } = await pairedSetup(t);
+    const key = await signing();
+    const ask = (deviceKey: string) => as.action(api.remote.screenProof, { deviceKey, sessionToken: FAKE_SESSION });
+    await expect(ask(laptopKey.publicKey)).rejects.toThrowError("FORBIDDEN");
+    const { proof, expiresAt } = await ask(browserKey.publicKey);
+    const [body, sig] = proof.split(".");
+    const ok = (prefix: string) =>
+      crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, b64(sig!) as BufferSource, new TextEncoder().encode(prefix + body) as BufferSource);
+    expect(await ok("titan117 screen|")).toBe(true);
+    expect(await ok("titan117 files|")).toBe(false);
+    expect(JSON.parse(new TextDecoder().decode(b64(body!)))).toEqual({
+      v: 1,
+      kind: "screen",
+      sub: userId,
+      key: browserKey.publicKey,
+      iat: T0,
+      exp: T0 + 10 * 60_000,
+    });
+    expect(expiresAt).toBe(T0 + 10 * 60_000);
+    vi.stubEnv("REMOTE_TWO_FACTOR", "");
+    await expect(ask(browserKey.publicKey)).rejects.toThrowError("FORBIDDEN");
+  });
+
   it("parts of a file expire in minutes, come within what a function may read, and go once read", async () => {
     const t = setup();
     const { as, laptopKey, browserKey } = await pairedSetup(t);
