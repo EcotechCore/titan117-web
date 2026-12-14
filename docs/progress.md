@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 14 Dec 2026 · The web library, shared docs (decisions §79)
+
+Decisions §79.9 (built in the desktop app) and the owner checklist. No web code.
+
 ### 14 Dec 2026 · Pictures from your phone: the screen and apps at any size (decisions §78)
 
 Built on the getting-files path (§75): the shared protocol's `screen.list`, `screen.capture` (with a new `ScreenProof`, its own prefix, ten minutes after a second factor) and `app.picture`, and the `screens` and `picture` events; Convex's `remote.screenProof`; the Remote page's **Pictures** panel (the screen, with a choice when there are several, and an app at Phone, Tablet, Desktop or a typed size, one after the other; shown only on the page, no Save). Tests: shared parsing (39), Convex's proof over its own prefix (23 in `remote.test.ts`); all web tests, typecheck and lint pass. Not seen in the browser: `/remote` needs a sign-in and a paired laptop. Deploy order: Convex and the web page before the desktop app.
