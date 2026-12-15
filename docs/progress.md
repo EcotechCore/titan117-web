@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 15 Dec 2026 · Desktop faces (decisions §9)
+
+Decisions §9 and the design note: the desktop app draws the full bloub body, with the reference eyes cut out of it, and a shape and finish per agent. Built in the desktop repo. The website logo stays the eyes-only mark. No web code.
+
 ### 14 Dec 2026 · The web library, shared docs (decisions §79)
 
 Decisions §79.9 (built in the desktop app) and the owner checklist. No web code.
