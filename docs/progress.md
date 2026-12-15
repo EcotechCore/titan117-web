@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 15 Dec 2026 · Ask about the screen: pictures through credits (decisions §80)
+
+The owner asked, after looking at OpenBot, for a way to show a model part of the screen. The desktop builds it (a shortcut, a crop with marks, the picture in the message). Here: the credits proxy took text only (§71), so its quote now also takes the user's pictures, base64 PNG or JPEG only, at most 4 a call, for models whose OpenRouter list says they take images, each counted at 6,000 input tokens plus the model's price per image; what a call is sure to cost leaves pictures out. Decisions §80, external-services.md (Anthropic's, OpenAI's, Google's and OpenRouter's image formats, checked against their docs; OpenRouter's Chat Completions shape marked "To verify") and the owner checklist. Tests: `quote.test.ts` (2 new, 16 in all). Not tried with a real paid call.
+
 ### 15 Dec 2026 · Desktop faces (decisions §9)
 
 Decisions §9 and the design note: the desktop app draws the full bloub body, with the reference eyes cut out of it, and a shape and finish per agent. Built in the desktop repo. The website logo stays the eyes-only mark. No web code.
