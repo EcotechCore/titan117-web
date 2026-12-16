@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Titan117 feel: before and after</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f7f7f7}
+a{color:#1a5fd0}a:hover{color:#174ea6}
+.pg{--press:cubic-bezier(.23,1,.32,1);--spring:linear(0, .106, .357, .657, .932, 1.134, 1.247, 1.275, 1.239, 1.167, 1.085, 1.011, .958, .93, .925, .936, .957, .979, .999, 1.013, 1.02, 1.021, 1.017, 1.011, 1.005, 1, .996, .994, 1);--grad:linear-gradient(135deg,#5b9dff 0%,#3a86ff 50%,#2fb4f0 100%)}
+.btn{font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:9px;font-size:14px;font-weight:600;border:1px solid transparent}
+.btn.pri{background:var(--grad);color:#fff}.btn.sec{background:#fff;color:#3c4043;border-color:#e3e3e3;font-weight:500}
+.btn.ico{width:36px;padding:0;justify-content:center;background:transparent;color:#5f6368}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.btn:focus-visible{outline:2px solid #2f7cf6;outline-offset:2px}
+.today .btn{transition:background-color .15s,filter .15s}.today .pri:hover{filter:brightness(1.06)}.today .sec:hover,.today .ico:hover{background:#ebebeb}
+.after .btn{transition:background-color .16s,box-shadow .16s var(--press),transform calc(var(--t)*.12s) var(--press),filter .16s}
+.after .btn:active{transform:scale(.97)}
+.after .sec:hover,.after .ico:hover{background:#ebebeb}
+.after .pri{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 0 1px rgba(26,95,208,.35),0 10px 24px -14px rgba(26,95,208,.75),0 2px 4px -2px rgba(0,0,0,.12)}
+.after .pri:hover{filter:brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 1px rgba(26,95,208,.35),0 14px 30px -14px rgba(26,95,208,.85),0 3px 6px -3px rgba(0,0,0,.14);transform:translateY(-1px)}
+.after .pri:active{transform:translateY(0) scale(.97)}
+.raised{box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(0,0,0,.07),0 10px 30px -18px rgba(0,0,0,.28),0 2px 4px -2px rgba(0,0,0,.06)}
+.glass{background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+.mbox{transition:box-shadow .2s var(--press)}.mbox:focus-within{box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(47,124,246,.45),0 16px 36px -18px rgba(0,0,0,.32),0 2px 4px -2px rgba(0,0,0,.06)}
+.sw{width:36px;height:20px;border-radius:999px;border:0;padding:2px;cursor:pointer;background:#d6d6d6;display:inline-flex;transition:background-color .16s}
+.sw i{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform calc(var(--t)*.35s) var(--spring)}
+.sw.on{background:#2f7cf6}.sw.on i{transform:translateX(16px)}
+.today .sw i{transition:transform .15s ease}
+.seg{font:inherit;font-size:13px;cursor:pointer;border:0;background:transparent;padding:6px 12px;border-radius:7px;color:#5f6368}
+.seg.on{background:#fff;color:#1f1f1f;box-shadow:0 0 0 1px #e3e3e3}
+.menu{animation:menu-in calc(var(--t)*.32s) var(--spring) both;transform-origin:top right}
+@keyframes menu-in{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes m-pop{from{transform:scale(.8) translateY(1px)}}@keyframes m-nudge{from{transform:translateX(-4px)}}@keyframes m-wiggle{from{transform:rotate(-20deg)}}
+@keyframes m-shuffle{from{transform:translate(3px,3px)}}@keyframes m-turn{from{transform:rotate(-200deg)}}@keyframes m-ring{from{transform:rotate(24deg)}}
+@keyframes m-lift{from{transform:translateY(5px)}}@keyframes m-blink{40%{transform:scaleY(.12)}}@keyframes m-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (hover:hover) and (pointer:fine){
+.after .btn:hover svg[data-motion]{transform-box:fill-box;transform-origin:center;animation:var(--m) calc(var(--t)*.55s) var(--spring)}
+.after .btn:hover svg[data-motion="ring"]{transform-origin:50% 8%}
+.after .btn:hover svg[data-motion="blink"]{animation-timing-function:ease-in-out}
+.after .btn:hover svg[data-motion="redraw"]{animation:none}
+.after .btn:hover svg[data-motion="redraw"] .draw{stroke-dasharray:1;animation:m-draw calc(var(--t)*.4s) cubic-bezier(.2,.7,.2,1)}}
+.calm .after *,.calm .after *:hover svg,.calm .menu{animation:none!important;transition:none!important}.calm .after .btn:active,.calm .after .pri:hover{transform:none}
+</style>
+</helmet>
+<div class="pg {{calmCls}}" style="--t: {{t}}; font-family: Inter, system-ui, sans-serif; color: #1f1f1f; max-width: 1180px; margin: 0 auto; padding: 48px 32px 72px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #6c7277">Decisions §84 · proposal, to be confirmed · a direction, not the final look</div>
+<h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em">Feel: motion, depth and sound</h1>
+<p style="margin: 0; max-width: 720px; font-size: 16px; line-height: 1.55; color: #3c4043">Each row shows a control as the app draws it today and as proposed. Hover, press and click the proposed side. Small physical feedback on what you act on, never on what you read; greys still do the work.</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; background: #fff; border: 1px solid #e3e3e3; border-radius: 12px; padding: 14px 18px">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px"><button type="button" class="sw {{soundCls}}" aria-pressed="{{soundOnStr}}" aria-label="Sound on actions" onClick="{{toggleSound}}"><i></i></button>Sound on actions</div>
+<div style="display: flex; align-items: center; gap: 4px; background: #f1f1f1; border-radius: 9px; padding: 3px"><button type="button" class="seg {{softCls}}" onClick="{{pickSoft}}">Soft</button><button type="button" class="seg {{clickCls}}" onClick="{{pickClick}}">Click</button></div>
+<label style="display: flex; align-items: center; gap: 10px; font-size: 14px">Volume<input type="range" min="0" max="1" step="0.05" value="{{vol}}" onChange="{{setVol}}" style="width: 120px; accent-color: #2f7cf6"></label>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px"><button type="button" class="sw {{slowCls}}" aria-pressed="{{slowStr}}" aria-label="Slow motion" onClick="{{toggleSlow}}"><i></i></button>Slow motion ×4</div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px"><button type="button" class="sw {{calmSw}}" aria-pressed="{{calmStr}}" aria-label="Preview reduced motion" onClick="{{toggleCalm}}"><i></i></button>Preview reduced motion</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">1 · Press and depth</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5f6368">Proposed: everything shrinks to 97% while held (120 ms). The gradient button is raised: a light line inside its top edge and a soft shadow, lifting 1px on hover. Secondary buttons and icon buttons stay flat.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div class="today" style="flex: 1 1 420px; background: #fff; border: 1px solid #e3e3e3; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 12px; font-weight: 600; color: #6c7277; text-transform: uppercase; letter-spacing: .06em">Today</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<button type="button" class="btn pri">Approve</button>
+<button type="button" class="btn sec">Not now</button>
+<button type="button" class="btn ico" aria-label="Copy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2"></rect><path d="M13 4.5H6A1.5 1.5 0 0 0 4.5 6v7"></path></svg></button>
+<button type="button" class="sw on" aria-pressed="true" aria-label="Example switch"><i></i></button>
+</div>
+</div>
+<div class="after" style="flex: 1 1 420px; background: #fff; border: 1px solid #d2e4ff; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 12px; font-weight: 600; color: #1a5fd0; text-transform: uppercase; letter-spacing: .06em">Proposed</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<button type="button" class="btn pri" onClick="{{actSuccess}}">Approve</button>
+<button type="button" class="btn sec" onClick="{{actTap}}">Not now</button>
+<button type="button" class="btn ico" aria-label="Copy" onClick="{{actTap}}"><svg viewBox="0 0 20 20" aria-hidden="true" data-motion="shuffle" style="--m: m-shuffle"><rect x="7" y="7" width="9" height="9" rx="2"></rect><path d="M13 4.5H6A1.5 1.5 0 0 0 4.5 6v7"></path></svg></button>
+<button type="button" class="sw {{demoCls}}" aria-pressed="{{demoStr}}" aria-label="Example switch" onClick="{{toggleDemo}}"><i></i></button>
+</div>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">2 · Icons that answer the pointer</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5f6368">Proposed: the icon in a hovered control moves once with a spring settle; mouse or trackpad only, never on loop, never on disabled, busy or status icons, chat text or list rows.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div class="today" style="flex: 1 1 420px; background: #fff; border: 1px solid #e3e3e3; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 12px; font-weight: 600; color: #6c7277; text-transform: uppercase; letter-spacing: .06em">Today</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{icons}}" as="ic" hint-placeholder-count="9">
+<button type="button" class="btn sec" style="justify-content: flex-start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="{{ic.d1}}" pathLength="1"></path><path d="{{ic.d2}}"></path></svg>{{ic.label}}</button>
+</sc-for>
+</div>
+</div>
+<div class="after" style="flex: 1 1 420px; background: #fff; border: 1px solid #d2e4ff; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 12px; font-weight: 600; color: #1a5fd0; text-transform: uppercase; letter-spacing: .06em">Proposed · hover each one</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{icons}}" as="ic" hint-placeholder-count="9">
+<button type="button" class="btn sec" style="justify-content: flex-start" onClick="{{ic.act}}"><svg viewBox="0 0 20 20" aria-hidden="true" data-motion="{{ic.motion}}" style="--m: {{ic.kf}}"><path class="draw" d="{{ic.d1}}" pathLength="1"></path><path d="{{ic.d2}}"></path></svg><span>{{ic.label}} <span style="color: #6c7277; font-weight: 400; font-size: 12px">{{ic.motion}}</span></span></button>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">3 · Floating things: the message box and a menu</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5f6368">Proposed: light from above on the message box, and a stronger lift while you type in it. Menus get glass (a blurred, slightly see-through fill) and open with a short spring and the open and close sounds.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div class="today" style="flex: 1 1 420px; background: #f7f7f7; border: 1px solid #e3e3e3; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 12px; font-weight: 600; color: #6c7277; text-transform: uppercase; letter-spacing: .06em">Today</div>
+<div style="background: #fff; border: 1px solid #e3e3e3; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.06); padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 10px">
+<label style="flex: 1; display: flex"><span style="position: absolute; left: -9999px">Message Titan, today</span><input type="text" placeholder="Message Titan" style="flex: 1; border: 0; outline: 0; font: inherit; font-size: 15px; background: transparent"></label>
+<button type="button" class="btn pri ico" aria-label="Send" style="color: #fff; background: linear-gradient(135deg,#5b9dff 0%,#3a86ff 50%,#2fb4f0 100%)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15.5V4.5"></path><path d="M5.5 9 10 4.5 14.5 9"></path></svg></button>
+</div>
+<div style="align-self: flex-end; width: 200px; background: #fff; border: 1px solid #e3e3e3; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.08); padding: 6px; display: flex; flex-direction: column">
+<div style="padding: 8px 10px; font-size: 14px; border-radius: 6px">Rename</div>
+<div style="padding: 8px 10px; font-size: 14px; border-radius: 6px">Duplicate</div>
+<div style="padding: 8px 10px; font-size: 14px; border-radius: 6px; color: #b42318">Delete</div>
+</div>
+</div>
+<div class="after" style="flex: 1 1 420px; background: #f7f7f7; border: 1px solid #d2e4ff; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 12px; font-weight: 600; color: #1a5fd0; text-transform: uppercase; letter-spacing: .06em">Proposed · click in the box, open the menu</div>
+<div class="raised mbox" style="background: #fff; border-radius: 14px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 10px">
+<label style="flex: 1; display: flex"><span style="position: absolute; left: -9999px">Message Titan, proposed</span><input type="text" placeholder="Message Titan" style="flex: 1; border: 0; outline: 0; font: inherit; font-size: 15px; background: transparent"></label>
+<button type="button" class="btn pri ico" aria-label="Send" onClick="{{actSend}}" style="color: #fff; background: linear-gradient(135deg,#5b9dff 0%,#3a86ff 50%,#2fb4f0 100%)"><svg viewBox="0 0 20 20" aria-hidden="true" data-motion="lift" style="--m: m-lift"><path d="M10 15.5V4.5"></path><path d="M5.5 9 10 4.5 14.5 9"></path></svg></button>
+</div>
+<div style="position: relative; display: flex; justify-content: flex-end; min-height: 170px">
+<div aria-hidden="true" style="position: absolute; left: 0; top: 40px; display: flex; gap: 8px; flex-wrap: wrap; width: 70%">
+<span style="background: #ff6347; color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600">Titan</span>
+<span style="background: #0db5ed; color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600">Code builder</span>
+<span style="background: #5f6368; color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600">Content behind the menu</span>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
+<button type="button" class="btn sec" onClick="{{toggleMenu}}" aria-expanded="{{menuStr}}"><svg viewBox="0 0 20 20" aria-hidden="true" data-motion="pop" style="--m: m-pop"><path d="M5 10h.01"></path><path d="M10 10h.01M15 10h.01"></path></svg>More</button>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ true }}">
+<div class="menu glass raised" role="menu" style="width: 200px; border-radius: 10px; padding: 6px; display: flex; flex-direction: column">
+<button type="button" role="menuitem" class="btn ico" onClick="{{closeMenu}}" style="width: auto; justify-content: flex-start; padding: 0 10px; font-weight: 400; color: #1f1f1f">Rename</button>
+<button type="button" role="menuitem" class="btn ico" onClick="{{closeMenu}}" style="width: auto; justify-content: flex-start; padding: 0 10px; font-weight: 400; color: #1f1f1f">Duplicate</button>
+<button type="button" role="menuitem" class="btn ico" onClick="{{menuError}}" style="width: auto; justify-content: flex-start; padding: 0 10px; font-weight: 400; color: #b42318">Delete</button>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">4 · Sound, made in code</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5f6368">Short tones and noise built with Web Audio: no files, slightly different each time. These buttons always play so you can listen; the controls above follow the "Sound on actions" switch. Never on hover or on each key.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 2 1 520px; background: #fff; border: 1px solid #e3e3e3; border-radius: 12px; padding: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{sounds}}" as="s" hint-placeholder-count="9">
+<button type="button" class="btn sec" onClick="{{s.play}}" style="height: auto; padding: 12px 14px; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; transition: transform .12s cubic-bezier(.23,1,.32,1)"><span style="font-weight: 600; color: #1f1f1f">▶ {{s.label}}</span><span style="font-weight: 400; font-size: 12px; color: #6c7277">{{s.when}}</span></button>
+</sc-for>
+</div>
+<div style="flex: 1 1 300px; background: #fff; border: 1px solid #e3e3e3; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 12px; font-weight: 600; color: #6c7277; text-transform: uppercase; letter-spacing: .06em">Settings → Sound (proposed)</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">Sound on actions</span><span style="font-size: 12px; color: #6c7277">Off by default</span></div><button type="button" class="sw {{soundCls}}" aria-pressed="{{soundOnStr}}" aria-label="Sound on actions" onClick="{{toggleSound}}"><i></i></button></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">Sound when a task finishes or needs you</span><span style="font-size: 12px; color: #6c7277">On by default; only when Titan117 isn't the window in front</span></div><button type="button" class="sw {{doneCls}}" aria-pressed="{{doneStr}}" aria-label="Sound when a task finishes or needs you" onClick="{{toggleDone}}"><i></i></button></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; align-items: center"><span style="font-size: 14px; font-weight: 500">Style</span><div style="display: flex; gap: 4px; background: #f1f1f1; border-radius: 9px; padding: 3px"><button type="button" class="seg {{softCls}}" onClick="{{pickSoft}}">Soft</button><button type="button" class="seg {{clickCls}}" onClick="{{pickClick}}">Click</button></div></div>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #6c7277">The website never plays sound. Haptics wait until after V1.</p>
+</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1760}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { soundOn: false, doneOn: true, style: 'soft', vol: 0.7, slow: false, calm: false, demo: true, menuOpen: false };
+  }
+  recipes() {
+    return {
+      tap: [{ f: 620, to: 480, dur: 0.05, peak: 0.22 }, { n: 1, f: 2600, dur: 0.008, peak: 0.08 }],
+      toggle: [{ f: 440, to: 880, dur: 0.07, peak: 0.18 }],
+      open: [{ f: 330, to: 660, dur: 0.12, peak: 0.16 }, { f: 495, to: 990, dur: 0.12, peak: 0.07, at: 0.02 }],
+      close: [{ f: 660, to: 330, dur: 0.1, peak: 0.16 }],
+      send: [{ f: 520, to: 1040, dur: 0.09, peak: 0.2 }, { n: 1, type: 'bandpass', f: 4200, q: 2, dur: 0.05, peak: 0.05 }],
+      success: [{ f: 660, dur: 0.12, peak: 0.18 }, { f: 990, dur: 0.18, peak: 0.16, at: 0.08 }],
+      error: [{ f: 220, to: 180, dur: 0.16, peak: 0.22 }, { f: 233, to: 190, dur: 0.16, peak: 0.14 }],
+      done: [{ f: 523, dur: 0.22, peak: 0.16 }, { f: 659, dur: 0.22, peak: 0.16, at: 0.09 }, { f: 784, dur: 0.32, peak: 0.16, at: 0.18 }],
+      needs: [{ f: 784, dur: 0.2, peak: 0.18 }, { f: 659, dur: 0.28, peak: 0.18, at: 0.14 }]
+    };
+  }
+  audio() {
+    if (!this._ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      this._ac = new AC();
+      this._master = this._ac.createGain();
+      this._master.connect(this._ac.destination);
+      const b = this._ac.createBuffer(1, this._ac.sampleRate, this._ac.sampleRate);
+      const d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      this._noise = b;
+    }
+    if (this._ac.state === 'suspended') this._ac.resume();
+    return this._ac;
+  }
+  tone(ac, t, f, to, dur, peak, wave) {
+    const o = ac.createOscillator();
+    o.type = wave;
+    o.frequency.setValueAtTime(f, t);
+    if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + dur * 0.6);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(this._master);
+    o.start(t);
+    o.stop(t + dur + 0.03);
+  }
+  noise(ac, t, L) {
+    const s = ac.createBufferSource();
+    s.buffer = this._noise;
+    const fl = ac.createBiquadFilter();
+    fl.type = L.type || 'lowpass';
+    fl.frequency.value = L.f;
+    fl.Q.value = L.q || 0.7;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(L.peak, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + L.dur);
+    s.connect(fl).connect(g).connect(this._master);
+    s.start(t, Math.random() * 0.5);
+    s.stop(t + L.dur + 0.03);
+  }
+  play(id, style) {
+    const ac = this.audio();
+    if (!ac) return;
+    const click = (style || this.state.style) === 'click';
+    this._master.gain.value = this.state.vol * 0.5;
+    const pitch = 1 + (Math.random() * 2 - 1) * 0.04;
+    const level = 1 + (Math.random() * 2 - 1) * 0.1;
+    const t0 = ac.currentTime + 0.005;
+    if (click) this.noise(ac, t0, { type: 'bandpass', f: 3600, q: 7, dur: 0.012, peak: 0.3 * level });
+    this.recipes()[id].forEach((L) => {
+      const t = t0 + (L.at || 0);
+      if (L.n) this.noise(ac, t, Object.assign({}, L, { peak: L.peak * level }));
+      else this.tone(ac, t, L.f * pitch, (L.to || L.f) * pitch, click ? L.dur * 0.6 : L.dur, L.peak * level * (click ? 0.8 : 1), click ? 'triangle' : 'sine');
+    });
+  }
+  act(id) { if (this.state.soundOn) this.play(id); }
+  renderVals() {
+    const s = this.state;
+    const icon = (label, motion, kf, d1, d2, snd) => ({ label, motion, kf, d1, d2, act: () => this.act(snd || 'tap') });
+    return {
+      t: s.slow ? 4 : 1,
+      calmCls: s.calm ? 'calm' : '',
+      soundCls: s.soundOn ? 'on' : '', soundOnStr: s.soundOn ? 'true' : 'false',
+      doneCls: s.doneOn ? 'on' : '', doneStr: s.doneOn ? 'true' : 'false',
+      slowCls: s.slow ? 'on' : '', slowStr: s.slow ? 'true' : 'false',
+      calmSw: s.calm ? 'on' : '', calmStr: s.calm ? 'true' : 'false',
+      demoCls: s.demo ? 'on' : '', demoStr: s.demo ? 'true' : 'false',
+      softCls: s.style === 'soft' ? 'on' : '', clickCls: s.style === 'click' ? 'on' : '',
+      vol: s.vol,
+      menuOpen: s.menuOpen, menuStr: s.menuOpen ? 'true' : 'false',
+      toggleSound: () => { const on = !s.soundOn; this.setState({ soundOn: on }); if (on) this.play('toggle'); },
+      toggleDone: () => { this.setState({ doneOn: !s.doneOn }); this.act('toggle'); },
+      toggleSlow: () => { this.setState({ slow: !s.slow }); this.act('toggle'); },
+      toggleCalm: () => { this.setState({ calm: !s.calm }); this.act('toggle'); },
+      toggleDemo: () => { this.setState({ demo: !s.demo }); this.act('toggle'); },
+      pickSoft: () => { this.setState({ style: 'soft' }); this.play('tap', 'soft'); },
+      pickClick: () => { this.setState({ style: 'click' }); this.play('tap', 'click'); },
+      setVol: (e) => { this.setState({ vol: Number(e.target.value) }); },
+      actTap: () => this.act('tap'),
+      actSuccess: () => this.act('success'),
+      actSend: () => this.act('send'),
+      toggleMenu: () => { this.act(s.menuOpen ? 'close' : 'open'); this.setState({ menuOpen: !s.menuOpen }); },
+      closeMenu: () => { this.act('close'); this.setState({ menuOpen: false }); },
+      menuError: () => { this.act('error'); this.setState({ menuOpen: false }); },
+      icons: [
+        icon('New task', 'pop', 'm-pop', 'M10 4v12', 'M4 10h12'),
+        icon('Next', 'nudge', 'm-nudge', 'M4 10h11', 'M11 5.5 15.5 10 11 14.5'),
+        icon('Search', 'wiggle', 'm-wiggle', 'M12.5 12.5l4 4', 'M8.5 3.5a5 5 0 1 0 0 10a5 5 0 1 0 0-10z'),
+        icon('Copy', 'shuffle', 'm-shuffle', 'M13 4.5H6A1.5 1.5 0 0 0 4.5 6v7', 'M9 7h5a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z'),
+        icon('Done', 'redraw', 'none', 'M4.5 10.5l4 4 7-8.5', '', 'success'),
+        icon('Refresh', 'turn', 'm-turn', 'M15.5 10a5.5 5.5 0 1 1-1.6-3.9', 'M15.5 3.5v3.2h-3.2'),
+        icon('Alerts', 'ring', 'm-ring', 'M5.5 13.5V9a4.5 4.5 0 0 1 9 0v4.5l1.5 1.5h-12z', 'M8.5 17h3'),
+        icon('Send', 'lift', 'm-lift', 'M10 15.5V4.5', 'M5.5 9 10 4.5 14.5 9', 'send'),
+        icon('Preview', 'blink', 'm-blink', 'M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5z', 'M10 7.8a2.2 2.2 0 1 0 0 4.4a2.2 2.2 0 1 0 0-4.4z')
+      ],
+      sounds: [
+        ['tap', 'Tap', 'A button'], ['toggle', 'Toggle', 'A switch'], ['open', 'Open', 'A menu, the drawer'],
+        ['close', 'Close', 'A menu, the drawer'], ['send', 'Send', 'Your message goes'], ['success', 'Success', 'Approved, saved'],
+        ['error', 'Error', 'Something failed'], ['done', 'Done', 'A task finished'], ['needs', 'Needs you', 'A task is waiting']
+      ].map(([id, label, when]) => ({ label, when, play: () => this.play(id) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

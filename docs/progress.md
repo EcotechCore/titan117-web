@@ -36,6 +36,25 @@ Each entry: date, phase, what was done, and anything left open. One entry per pi
 
 The desktop now checks its database at every start, keeps 3 rolling backups next to it, and on damage sets the file aside, restores the newest good backup (or, with none, reads back the rows still readable) and says so in plain words. Development runs keep their data in `~/.titan117-dev`. Here: decisions §85 and the owner checklist. Nothing changes on the website.
 
+### 16 Dec 2026 · Feel built on the website (decisions §84)
+
+The owner approved the mockup, and both the website and the desktop app are built from it.
+- **What changed on the site (`site.css`):** every button presses. The main buttons and Download get a light top edge and a soft shadow. Dropdowns are glass. Icons move once on hover, chosen by their sprite name. No sound.
+- **Seen working on the dev server:** the Download icon lifting, the depth, and the dropdown blur.
+- **Docs:** §84.11 records the build. The checklist asks the owner to listen to the sounds in the app.
+
+### 16 Dec 2026 · Feel: hover motion, depth and sound (decisions §84, proposal)
+
+The owner asked how OpenBot (openbot.run) makes its interface feel premium, and whether we could add sound. What it does:
+- buttons shrink a little when pressed
+- icons move once, with a CSS spring, when their button is hovered
+- glass buttons with a light line on the top edge and a soft shadow under them
+- 3D avatars that are pre-rendered pictures
+- the real app with made-up data in the site's hero
+- sound made in code with Web Audio (off by default), and Mac trackpad haptics
+
+Its code is PolyForm Noncommercial, so we take ideas only. Here: decisions §84 (to be confirmed), proposed notes in the app's and the site's design docs, an owner checklist section, and a before-and-after mockup with the sounds (`mockups/feel/`, published as a private page). The owner approved the mockup as it is the same day. No code changes. Copied to the desktop and pop repos with the commit.
+
 ### 16 Dec 2026 · An agent from a sentence (decisions §83)
 
 The owner asked for an agent from a sentence (track E). The desktop builds it: one box on the Agents screen, Titan drafts, Save uses the existing card, and the draft stores skill names only. Here: decisions §83 and the owner checklist, copied to the desktop and pop repos. No web code changes and no new Convex table (the draft stays on the laptop). Merge before the team desk, because both eventually change `team.ts`.
