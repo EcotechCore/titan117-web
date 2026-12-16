@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 16 Dec 2026 · Browser profiles (decisions §82)
+
+The owner asked for a browser profile per agent (track C). The desktop builds it: Titan keeps the shared profile, every other agent is its own or a named one, cookies are never copied, and a recording stays on the profile that recorded it. Here: decisions §82, external-services.md and the owner checklist, copied to the desktop and pop repos. No web code changes and no new Convex table (profiles stay on the laptop).
+
 ### 16 Dec 2026 · The skill library with revisions (decisions §81)
 
 The owner asked, after looking at OpenBot, for skills with revisions (track D). The desktop builds it: each save keeps the earlier text, agents can be pinned to a revision and stay there, an agent's edited copy is left alone by updates, and **Try** puts a skill's example sentence in the message box without sending it, on a new Skills screen. Here: decisions §81 and the owner checklist, copied to the desktop and pop repos. No web code changes and no new Convex table (revisions and pins stay on the laptop).
