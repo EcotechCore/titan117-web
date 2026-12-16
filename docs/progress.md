@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 16 Dec 2026 · Layout v3: the Automations calendar's owner items and run history (decisions §86.6)
+
+Docs only, for the desktop's third layout v3 piece (branch `layout-v3-automations` there). Decisions §86.6 gains one line: past runs on the calendar come from a history the engine keeps on the laptop for 90 days (to be confirmed). The owner checklist's layout v3 section gains four items: try the calendar, the 90 days, what differs from the mockup, and Remove not asking. Copied to the desktop repo; `titan117-pop` gets its copy with its next docs sync.
+
 ### 16 Dec 2026 · Layout v3: the desktop's owner items copied here (decisions §86)
 
 Eight owner checklist items written in the desktop repo are copied into the shared `docs/owner-checklist.md`, under "Desktop look · layout v3", so a later `sync-docs.py` doesn't drop them. Five come from the first step (branch `layout-v3-frame`): try it, the interim homes, the credits icon, Help, and keep the laptop awake. Three come from the Chats list (branch `layout-v3-chats`): try it, approving from the list, and the details that differ from the mockup. The interim homes item now says approvals left the toolbar. No code changed here.
