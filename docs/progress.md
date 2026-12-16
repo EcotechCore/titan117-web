@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 16 Dec 2026 · Layout v3: the desktop's owner items copied here (decisions §86)
+
+Eight owner checklist items written in the desktop repo are copied into the shared `docs/owner-checklist.md`, under "Desktop look · layout v3", so a later `sync-docs.py` doesn't drop them. Five come from the first step (branch `layout-v3-frame`): try it, the interim homes, the credits icon, Help, and keep the laptop awake. Three come from the Chats list (branch `layout-v3-chats`): try it, approving from the list, and the details that differ from the mockup. The interim homes item now says approvals left the toolbar. No code changed here.
+
 ### 16 Dec 2026 · Layout v3 proposed, with mockups (decisions §86)
 
 After the owner asked for OpenBot's layout in our light theme (ideas only, PolyForm Noncommercial), the direction is recorded as decisions §86 (to be confirmed), with a note at the top of design.md and five owner items. Mockups in `mockups/layout-v3/` (13 artboards in a Design canvas): the main window, Settings, the shared icon column, Automations as a week calendar (click a slot: run a task, watch a page, play a recording), Recordings, Library, the Marketplace with our own items, the sign-in flow with a new waiting state and the browser page, first launch, and the offline and no-plan locks. Checked by reading the source only; not seen rendered (the browser pane wasn't signed in to Claude). Nothing built in the desktop app yet; the build order is in §86.12. The shared docs still need copying to desktop and pop (`scripts/sync-docs.py`).
