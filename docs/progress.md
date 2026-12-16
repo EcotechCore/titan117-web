@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 16 Dec 2026 · An agent from a sentence (decisions §83)
+
+The owner asked for an agent from a sentence (track E). The desktop builds it: one box on the Agents screen, Titan drafts, Save uses the existing card, and the draft stores skill names only. Here: decisions §83 and the owner checklist, copied to the desktop and pop repos. No web code changes and no new Convex table (the draft stays on the laptop). Merge before the team desk, because both eventually change `team.ts`.
+
 ### 16 Dec 2026 · Browser profiles (decisions §82)
 
 The owner asked for a browser profile per agent (track C). The desktop builds it: Titan keeps the shared profile, every other agent is its own or a named one, cookies are never copied, and a recording stays on the profile that recorded it. Here: decisions §82, external-services.md and the owner checklist, copied to the desktop and pop repos. No web code changes and no new Convex table (profiles stay on the laptop).
