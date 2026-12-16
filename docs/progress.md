@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 16 Dec 2026 · Layout v3: the Library's owner items (decisions §86.8)
+
+Docs only, for the desktop's fifth layout v3 piece (branch `claude/layout-v3-library-24c5c1` there): the Library with Documents, Made by agents and Skills. Decisions §86.8 gains one item: it shows only what the engine knows (recent files from the folder agent's index, each artifact's first author; no new table), and where Documents, Artifacts and Skills now live. The owner checklist's interim-homes item is updated (Library is built; Skills stays in Settings › Customize), and the layout v3 section gains three items: try the Library, what differs from the mockup, and three questions (Ask about it, Try's agent, opening a file). Copied to the desktop with `scripts/sync-docs.py`.
+
 ### 16 Dec 2026 · Layout v3: Recordings' owner items (decisions §86.7)
 
 Docs only, for the desktop's fourth layout v3 piece (branch `claude/layout-v3-recordings-d12672` there): Recordings as its own screen. Decisions §86.7 gains one item: the marks per step come from each replay's outcome kept on the laptop (`recording_runs`, the last 20 per recording for 90 days), not pictures, and saved logins live beside the recordings. The owner checklist's layout v3 section gains five items (try Recordings, no pictures in the replay, what differs from the mockup, saved logins moved, the recorder change), and "interim homes" no longer lists Recordings. Copied to the desktop repo; `titan117-pop` gets its copy with its next docs sync.
