@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 16 Dec 2026 · A damaged database (decisions §85)
+
+The desktop now checks its database at every start, keeps 3 rolling backups next to it, and on damage sets the file aside, restores the newest good backup (or, with none, reads back the rows still readable) and says so in plain words. Development runs keep their data in `~/.titan117-dev`. Here: decisions §85 and the owner checklist. Nothing changes on the website.
+
 ### 16 Dec 2026 · Feel built on the website (decisions §84)
 
 The owner approved the mockup, and both the website and the desktop app are built from it.
