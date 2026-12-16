@@ -34,7 +34,7 @@ Each entry: date, phase, what was done, and anything left open. One entry per pi
 
 ### 16 Dec 2026 · Layout v3, first step: owner items (decisions §86)
 
-The desktop built the frame, the icon column and Settings as a full screen (branch `layout-v3-frame` in `titan117-desktop`). Its five owner checklist lines are copied here, since the checklist is a shared doc: try it in the app, the interim homes for Recordings, Library and Marketplace, the credits balance, Help, and which proposed settings remain.
+The desktop built the frame, the icon column and Settings as a full screen (branch `layout-v3-frame` in `titan117-desktop`). Its five owner checklist lines are copied here, since the checklist is a shared doc: try it in the app, the interim homes for Recordings, Library and Marketplace, the credits balance, Help, and which proposed settings remain. Step 2, the Chats list panel (branch `layout-v3-chats`), added three more: Review instead of Approve for approvals with something to read, the differences from the mockup, and an updated interim-homes line; copied here too.
 
 ### 16 Dec 2026 · Layout v3 proposed, with mockups (decisions §86)
 
