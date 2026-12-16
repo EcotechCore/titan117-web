@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 16 Dec 2026 · Layout v3, first step: owner items (decisions §86)
+
+The desktop built the frame, the icon column and Settings as a full screen (branch `layout-v3-frame` in `titan117-desktop`). Its five owner checklist lines are copied here, since the checklist is a shared doc: try it in the app, the interim homes for Recordings, Library and Marketplace, the credits balance, Help, and which proposed settings remain.
+
 ### 16 Dec 2026 · Layout v3 proposed, with mockups (decisions §86)
 
 After the owner asked for OpenBot's layout in our light theme (ideas only, PolyForm Noncommercial), the direction is recorded as decisions §86 (to be confirmed), with a note at the top of design.md and five owner items. Mockups in `mockups/layout-v3/` (13 artboards in a Design canvas): the main window, Settings, the shared icon column, Automations as a week calendar (click a slot: run a task, watch a page, play a recording), Recordings, Library, the Marketplace with our own items, the sign-in flow with a new waiting state and the browser page, first launch, and the offline and no-plan locks. Checked by reading the source only; not seen rendered (the browser pane wasn't signed in to Claude). Nothing built in the desktop app yet; the build order is in §86.12. The shared docs still need copying to desktop and pop (`scripts/sync-docs.py`).
