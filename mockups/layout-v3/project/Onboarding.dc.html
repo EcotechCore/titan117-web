@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Titan117 first launch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1a5fd0}a:hover{color:#174ea6}
+.ob button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.ob .pr{transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .12s,box-shadow .16s}
+.ob .pr:active{transform:scale(.97)}
+.ob .raised{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(20,40,90,.18),0 6px 16px -6px rgba(47,124,246,.55)}
+.ob .raised:hover{transform:translateY(-1px)}
+.ob .plain{box-shadow:0 0 0 1px rgba(20,20,24,.1),0 1px 2px rgba(20,20,24,.05)}
+.ob .plain:hover{background:#fafafb}
+.ob .card{transition:box-shadow .16s,background-color .12s,transform .16s cubic-bezier(.23,1,.32,1)}
+.ob .card:hover{transform:translateY(-1px)}
+.ob .step{animation:in .4s cubic-bezier(.22,1,.36,1)}
+@keyframes in{from{opacity:0;filter:blur(3px);transform:translateY(6px)}}
+@media (prefers-reduced-motion: reduce){.ob *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="ob" style="width: 1280px; height: 800px; box-sizing: border-box; background: #efeff2; font-family: 'Figtree', system-ui, sans-serif; color: #1f1f1f; font-size: 14px; line-height: 1.45; position: relative; overflow: hidden">
+<div aria-hidden="true" style="position: absolute; inset: 0; display: grid; grid-template-columns: 56px 296px minmax(0, 1fr); filter: blur(6px); opacity: .7">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 16px"><i style="width: 28px; height: 28px; border-radius: 50%; background: #1f1f1f; display: block"></i><i style="width: 22px; height: 22px; border-radius: 7px; background: #d6d7db; display: block"></i><i style="width: 22px; height: 22px; border-radius: 7px; background: #d6d7db; display: block"></i><i style="width: 22px; height: 22px; border-radius: 7px; background: #d6d7db; display: block"></i></div>
+<div style="padding: 54px 10px 0 4px; display: flex; flex-direction: column; gap: 10px"><i style="height: 34px; border-radius: 999px; background: #fff; display: block"></i><i style="height: 200px; border-radius: 14px; background: #fff; display: block"></i><i style="height: 120px; border-radius: 14px; background: #fff; display: block"></i></div>
+<div style="background: #fff; border-radius: 14px 0 0 0; margin-top: 8px"></div>
+</div>
+<div style="position: absolute; inset: 0; background: rgba(239,239,242,.45)"></div>
+
+<section role="dialog" aria-modal="true" aria-labelledby="ob-title" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 560px; background: #fff; border-radius: 24px; box-shadow: 0 0 0 1px rgba(20,20,24,.06), 0 30px 80px -24px rgba(20,20,24,.35), inset 0 1px 0 #fff; overflow: hidden">
+<div style="display: flex; gap: 6px; padding: 18px 24px 0" aria-label="Step {{num}} of 3">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="3"><span style="flex: 1; height: 4px; border-radius: 4px; background: {{b.bg}}; transition: background-color .3s"></span></sc-for>
+</div>
+
+<sc-if value="{{s0}}" hint-placeholder-val="{{true}}">
+<div class="step" style="padding: 28px 32px 8px; display: flex; flex-direction: column; align-items: center; text-align: center">
+<div style="display: flex; margin-bottom: 20px" aria-hidden="true">
+<sc-for list="{{team}}" as="t" hint-placeholder-count="5"><span style="width: 52px; height: 52px; border-radius: 50%; background: #fff; display: grid; place-items: center; margin-left: -8px; box-shadow: 0 0 0 3px #fff, 0 6px 14px -6px rgba(20,20,24,.3)"><svg width="46" height="46" viewBox="0 0 48 48"><path d="{{t.d}}" fill="{{t.c}}"></path><rect x="16.5" y="19" width="5" height="10" rx="2.5" fill="{{t.eye}}" transform="{{t.tilt1}}"></rect><rect x="26.5" y="19" width="5" height="10" rx="2.5" fill="{{t.eye}}" transform="{{t.tilt2}}"></rect></svg></span></sc-for>
+</div>
+<h2 id="ob-title" style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em">Welcome to Titan117</h2>
+<p style="margin: 10px 0 0; font-size: 15px; line-height: 22px; color: #5f6368; max-width: 420px">Your AI team works on this laptop. Three short steps: your account, what this laptop can do, and what you want to do first.</p>
+<div style="margin-top: 22px; width: 100%; border-radius: 14px; box-shadow: 0 0 0 1px rgba(20,20,24,.08); display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left">
+<span style="width: 32px; height: 32px; border-radius: 50%; background: #dfe7f5; color: #1a5fd0; font-size: 12px; font-weight: 600; display: grid; place-items: center">DI</span>
+<span style="flex: 1"><span style="display: block; font-weight: 500">You’re signed in</span><span style="font-size: 13px; color: #5f6368">Free plan · 1,240 credits</span></span>
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#2a9a30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"></path></svg>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{s1}}" hint-placeholder-val="{{false}}">
+<div class="step" style="padding: 24px 32px 8px">
+<h2 id="ob-title" style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.015em">This laptop</h2>
+<p style="margin: 6px 0 0; font-size: 14px; color: #5f6368">What your agents can run here without the internet.</p>
+<div style="margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{hw}}" as="h" hint-placeholder-count="3">
+<div style="border-radius: 14px; box-shadow: 0 0 0 1px rgba(20,20,24,.08); padding: 12px 14px"><div style="font-size: 12px; color: #6c7277">{{h.k}}</div><div style="font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin-top: 2px">{{h.v}}</div><div style="font-size: 12px; color: #5f6368; margin-top: 2px">{{h.n}}</div></div>
+</sc-for>
+</div>
+<div style="margin-top: 12px; border-radius: 14px; background: #f1f7ff; box-shadow: 0 0 0 1px #d2e4ff; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start">
+<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#1a5fd0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M10 2.5l1.8 4.4 4.7.4-3.6 3 1.1 4.6L10 12.5 6 14.9l1.1-4.6-3.6-3 4.7-.4z"></path></svg>
+<p style="margin: 0; font-size: 13.5px; color: #1f3a66">A small local model fits here, for private, offline work. Larger jobs use credits or your own key.</p>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{s2}}" hint-placeholder-val="{{false}}">
+<div class="step" style="padding: 24px 32px 8px">
+<h2 id="ob-title" style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.015em">What do you want to do first?</h2>
+<p style="margin: 6px 0 0; font-size: 14px; color: #5f6368">Titan117 prepares only what these need. You can change this in Settings.</p>
+<div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{interests}}" as="i" hint-placeholder-count="5">
+<button class="card" role="checkbox" aria-checked="{{i.on}}" onClick="{{i.flip}}" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; text-align: left; background: {{i.bg}}; box-shadow: {{i.ring}}">
+<span style="width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: {{i.tile}}; flex: none"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="{{i.ink}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{i.icon}}"></path></svg></span>
+<span style="flex: 1"><span style="display: block; font-weight: 500">{{i.label}}</span><span style="font-size: 13px; color: #5f6368">{{i.note}}</span></span>
+<span style="width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: {{i.box}}; box-shadow: {{i.boxRing}}"><svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: {{i.check}}"><path d="M4.5 10.5l3.5 3.5 7.5-8"></path></svg></span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<div style="display: flex; align-items: center; gap: 10px; padding: 20px 24px 22px">
+<sc-if value="{{showBack}}" hint-placeholder-val="{{false}}"><button class="pr plain" onClick="{{back}}" style="height: 38px; padding: 0 14px; border-radius: 11px; background: #fff; font-weight: 500; color: #3c4043">Back</button></sc-if>
+<a class="pr" href="Main.dc.html" style="height: 38px; padding: 0 6px; display: flex; align-items: center; color: #5f6368; text-decoration: none; font-size: 13.5px">Skip setup</a>
+<span style="flex: 1"></span>
+<span style="font-size: 13px; color: #6c7277">Step {{num}} of 3</span>
+<sc-if value="{{notLast}}" hint-placeholder-val="{{true}}"><button class="pr raised" onClick="{{next}}" style="height: 38px; padding: 0 20px; border-radius: 11px; background: linear-gradient(135deg,#5b9dff 0%,#3a86ff 50%,#2fb4f0 100%); color: #fff; font-weight: 600">Next</button></sc-if>
+<sc-if value="{{last}}" hint-placeholder-val="{{false}}"><a class="pr raised" href="Main.dc.html" style="height: 38px; padding: 0 20px; border-radius: 11px; background: linear-gradient(135deg,#5b9dff 0%,#3a86ff 50%,#2fb4f0 100%); color: #fff; font-weight: 600; text-decoration: none; display: flex; align-items: center">Meet Titan</a></sc-if>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["1","2","3"],"default":"1"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: null, picked: ['everyday', 'apps'] }; }
+  renderVals() {
+    const step = this.state.step ?? (Number(this.props.step ?? '1') - 1);
+    const go = (n) => () => this.setState({ step: n });
+    const S = {
+      circle: 'M24 6a18 18 0 1 1 0 36a18 18 0 1 1 0-36z',
+      squircle: 'M24 6c13 0 18 5 18 18s-5 18-18 18S6 37 6 24 11 6 24 6z',
+      pebble: 'M23 6.5c11-1 19.5 6 19.5 16.5 0 11-8 19.5-19.5 18.5C12 40.5 5.5 33 6.5 23 7.5 13 13.5 7.5 23 6.5z',
+      cloud: 'M15 39a9 9 0 0 1-2.2-17.7A11.5 11.5 0 0 1 35 17a9.5 9.5 0 0 1 1.5 22z',
+      drop: 'M24 4.5c7 9 16.5 15.5 16.5 25.5a16.5 16.5 0 0 1-33 0C7.5 20 17 13.5 24 4.5z'
+    };
+    const team = [
+      { d: S.squircle, c: '#0db5ed' }, { d: S.cloud, c: '#ec4899' }, { d: S.circle, c: '#ff6347', titan: true },
+      { d: S.pebble, c: '#2a9a30' }, { d: S.drop, c: '#7c3aed' }
+    ].map((t) => ({ ...t, eye: t.titan ? '#fff' : '#1f1f1f', tilt1: t.titan ? 'rotate(-14 19 24)' : '', tilt2: t.titan ? 'rotate(14 29 24)' : '' }));
+    const I = [
+      { id: 'everyday', label: 'Everyday tasks', note: 'Files, emails, small jobs on this laptop', icon: 'M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-4 3v-3H4A1.5 1.5 0 0 1 2.5 13V6A1.5 1.5 0 0 1 4 4.5z' },
+      { id: 'documents', label: 'My documents', note: 'Questions about contracts, invoices, reports', icon: 'M6 2.5h5.5L15.5 6.5v10a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zM11 2.5v4.5h4.5M7.5 11h5M7.5 14h3.5' },
+      { id: 'research', label: 'Research the web', note: 'Reports with sources, competitors, rules', icon: 'M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM2.5 10h15M10 2.5c2.2 2.2 2.2 12.8 0 15M10 2.5c-2.2 2.2-2.2 12.8 0 15' },
+      { id: 'apps', label: 'Build apps and sites', note: 'Web, mobile and desktop apps', icon: 'M7 6l-4 4 4 4M13 6l4 4-4 4M11 4l-2 12' },
+      { id: 'marketing', label: 'Marketing', note: 'Posts, newsletters, campaigns', icon: 'M3.5 8v4l9 4V4zM12.5 7.5a3 3 0 0 1 0 5M5.5 12.5l1 4' }
+    ];
+    const picked = this.state.picked;
+    const interests = I.map((i) => {
+      const on = picked.includes(i.id);
+      return { ...i, on: String(on), bg: on ? '#f1f7ff' : '#fff',
+        ring: on ? '0 0 0 1.5px #2f7cf6' : '0 0 0 1px rgba(20,20,24,.08)',
+        tile: on ? '#dbe9ff' : '#f4f4f6', ink: on ? '#1a5fd0' : '#5f6368',
+        box: on ? '#2f7cf6' : '#fff', boxRing: on ? 'none' : 'inset 0 0 0 1.5px #c4c7cb', check: on ? 1 : 0,
+        flip: () => this.setState({ picked: on ? picked.filter((x) => x !== i.id) : [...picked, i.id] }) };
+    });
+    const hw = [
+      { k: 'Memory', v: '16 GB', n: 'Enough for small local models' },
+      { k: 'Graphics', v: 'RTX 4060', n: '8 GB, used for local models' },
+      { k: 'Disk', v: '212 GB free', n: 'of 512 GB' }
+    ];
+    return {
+      s0: step === 0, s1: step === 1, s2: step === 2, num: step + 1,
+      bars: [0, 1, 2].map((n) => ({ bg: n <= step ? '#2f7cf6' : '#e6e7ea' })),
+      showBack: step > 0, notLast: step < 2, last: step === 2,
+      next: go(Math.min(2, step + 1)), back: go(Math.max(0, step - 1)),
+      team, interests, hw
+    };
+  }
+}
+</script>
+</body>
+</html>

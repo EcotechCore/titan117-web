@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Titan117 recordings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1a5fd0}a:hover{color:#174ea6}
+.rc button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.rc svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.rc .pr{transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .12s}
+.rc .pr:active{transform:scale(.97)}
+.rc .row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:10px;transition:background-color .1s}
+.rc .row:hover{background:#f4f4f6}.rc .row.sel{background:#efeff2}
+.rc .step:hover{background:#fafafb}
+.rc .rec{animation:rec 1.4s ease-in-out infinite}
+@keyframes rec{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){.rc *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="rc" style="width: 1280px; height: 800px; box-sizing: border-box; background: #efeff2; display: grid; grid-template-columns: 56px 296px minmax(0, 1fr); font-family: 'Figtree', system-ui, sans-serif; color: #1f1f1f; font-size: 14px; line-height: 1.45; overflow: hidden">
+<dc-import name="Rail" active="recordings" hint-size="56px,800px"></dc-import>
+
+<aside aria-label="Recordings" style="padding: 14px 8px 12px 4px; display: flex; flex-direction: column; gap: 12px; min-height: 0">
+<h1 style="margin: 4px 8px 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em">Recordings</h1>
+<button class="pr" style="height: 40px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px rgba(20,20,24,.08), 0 1px 3px rgba(20,20,24,.08); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600"><span class="rec" style="width: 10px; height: 10px; border-radius: 50%; background: #e24b4a; box-shadow: 0 0 0 3px #fde3e3"></span>Record your steps</button>
+<p style="margin: -4px 8px 0; font-size: 12.5px; line-height: 17px; color: #6c7277">Do it once while Titan watches. It writes the steps down, and can repeat them later.</p>
+<section style="background: #fff; border-radius: 14px; box-shadow: 0 0 0 1px rgba(20,20,24,.05); padding: 2px">
+<sc-for list="{{list}}" as="r" hint-placeholder-count="5">
+<button class="{{r.cls}}" onClick="{{r.pick}}">
+<span style="width: 52px; height: 36px; border-radius: 8px; background: {{r.thumb}}; flex: none; position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(20,20,24,.06)"><span style="position: absolute; left: 6px; right: 14px; top: 7px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.8)"></span><span style="position: absolute; left: 6px; right: 22px; top: 15px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.6)"></span><span style="position: absolute; left: 6px; width: 16px; bottom: 6px; height: 7px; border-radius: 2px; background: rgba(255,255,255,.9)"></span></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.title}}</span><span style="font-size: 12.5px; color: #5f6368">{{r.sub}}</span></span>
+</button>
+</sc-for>
+</section>
+</aside>
+
+<main style="background: #fff; border-radius: 14px 0 0 0; margin-top: 8px; box-shadow: 0 0 0 1px rgba(20,20,24,.06); min-width: 0; overflow: auto">
+<div style="max-width: 820px; margin: 0 auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; align-items: flex-start; gap: 16px">
+<div style="flex: 1"><h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.015em">{{cur.title}}</h2><p style="margin: 4px 0 0; font-size: 13.5px; color: #5f6368">{{cur.meta}}</p></div>
+<button class="pr" style="height: 34px; padding: 0 14px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(20,20,24,.1), 0 1px 2px rgba(20,20,24,.05); font-weight: 500; display: flex; align-items: center; gap: 6px"><svg class="i" viewBox="0 0 20 20" style="width: 16px"><rect x="3" y="4" width="14" height="13" rx="3"></rect><path d="M3 8h14M7 2.5v3M13 2.5v3"></path></svg>Schedule</button>
+<button class="pr" style="height: 34px; padding: 0 16px; border-radius: 10px; background: linear-gradient(135deg,#5b9dff 0%,#3a86ff 50%,#2fb4f0 100%); color: #fff; font-weight: 600; display: flex; align-items: center; gap: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px -8px rgba(47,124,246,.6)"><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M6 4.5v11l9-5.5z" fill="#fff"></path></svg>Run now</button>
+</header>
+
+<div style="border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px rgba(20,20,24,.08); background: #f4f4f6">
+<div style="aspect-ratio: 16 / 7; position: relative; background: linear-gradient(#fbfbfc, #f1f2f4)">
+<div style="position: absolute; left: 6%; right: 6%; top: 10%; bottom: 0; border-radius: 10px 10px 0 0; background: #fff; box-shadow: 0 0 0 1px rgba(20,20,24,.08), 0 10px 30px -12px rgba(20,20,24,.2)">
+<div style="height: 26px; box-shadow: inset 0 -1px 0 #ececef; display: flex; align-items: center; gap: 5px; padding: 0 10px"><i style="width: 8px; height: 8px; border-radius: 50%; background: #e1e2e5; display: block"></i><i style="width: 8px; height: 8px; border-radius: 50%; background: #e1e2e5; display: block"></i><span style="margin-left: 12px; height: 14px; width: 180px; border-radius: 4px; background: #f1f2f4; font-size: 9.5px; color: #8a8f94; padding: 0 6px; line-height: 14px">bank.example / statements</span></div>
+<div style="padding: 16px 20px; display: grid; grid-template-columns: 140px 1fr; gap: 16px"><div style="display: flex; flex-direction: column; gap: 6px"><i style="height: 8px; border-radius: 3px; background: #eceef1; display: block"></i><i style="height: 8px; width: 70%; border-radius: 3px; background: #eceef1; display: block"></i><i style="height: 8px; width: 85%; border-radius: 3px; background: #eceef1; display: block"></i></div><div style="display: flex; flex-direction: column; gap: 8px"><i style="height: 10px; width: 40%; border-radius: 3px; background: #e3e5e8; display: block"></i><i style="height: 8px; border-radius: 3px; background: #f1f2f4; display: block"></i><i style="height: 8px; border-radius: 3px; background: #f1f2f4; display: block"></i><span style="align-self: flex-start; margin-top: 4px; height: 22px; padding: 0 10px; border-radius: 6px; background: #1a5fd0; color: #fff; font-size: 10px; line-height: 22px; box-shadow: 0 0 0 3px rgba(255,99,71,.45)">Download PDF</span></div></div>
+</div>
+<span style="position: absolute; left: 50%; top: 62%; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,99,71,.25); box-shadow: 0 0 0 2px #ff6347"></span>
+</div>
+<div style="height: 44px; background: #fff; box-shadow: inset 0 1px 0 rgba(20,20,24,.07); display: flex; align-items: center; gap: 12px; padding: 0 14px">
+<button class="pr" aria-label="Play" style="width: 28px; height: 28px; border-radius: 50%; background: #1f1f1f0d; display: grid; place-items: center"><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M6 4.5v11l9-5.5z" fill="#1f1f1f"></path></svg></button>
+<div style="flex: 1; height: 4px; border-radius: 4px; background: #e6e7ea; position: relative"><div style="width: 58%; height: 100%; border-radius: 4px; background: #1f1f1f"></div><sc-for list="{{marks}}" as="m" hint-placeholder-count="6"><span style="position: absolute; top: -3px; left: {{m}}; width: 2px; height: 10px; border-radius: 1px; background: #8a8f94"></span></sc-for></div>
+<span style="font-size: 12px; color: #5f6368">Step 4 of 6 · 0:41</span>
+</div>
+</div>
+
+<section>
+<div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px"><h3 style="margin: 0; font-size: 14px; font-weight: 600">Steps</h3><span style="font-size: 12.5px; color: #6c7277">Edit a step's words, or mark what changes each time</span></div>
+<div style="border-radius: 14px; box-shadow: 0 0 0 1px rgba(20,20,24,.08); overflow: hidden">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+<div class="step" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; box-shadow: {{s.line}}; background: {{s.bg}}">
+<span style="width: 22px; height: 22px; border-radius: 50%; background: {{s.numBg}}; color: {{s.numInk}}; font-size: 11.5px; font-weight: 600; display: grid; place-items: center; flex: none">{{s.n}}</span>
+<span style="flex: 1">{{s.text}}<sc-if value="{{s.hasVar}}" hint-placeholder-val="{{false}}"> <span style="font-size: 12px; padding: 1px 7px; border-radius: 6px; background: #f1f7ff; color: #1a5fd0; box-shadow: inset 0 0 0 1px #d2e4ff">{{s.v}}</span></sc-if></span>
+<sc-if value="{{s.ask}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #8a5300; background: #fff4e5; padding: 2px 8px; border-radius: 999px">Asks you first</span></sc-if>
+<span style="font-size: 12px; color: #8a8f94">{{s.t}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+<p style="margin: 0; font-size: 12.5px; color: #6c7277">Recorded in the browser profile <strong style="font-weight: 600; color: #3c4043">Titan</strong>. Saved sign-ins stay in that profile. Nothing is sent, paid or deleted without asking.</p>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 0 }; }
+  renderVals() {
+    const R = [
+      { title: 'Download bank statements', sub: '6 steps · scheduled weekly', thumb: '#5b8def', meta: 'Recorded 9 Dec · runs every Wednesday at 16:00 · last run Wed 9 Dec, done' },
+      { title: 'Export invoices', sub: '5 steps · last run failed', thumb: '#14a37f', meta: 'Recorded 2 Dec · runs Tuesdays at 11:30 · last run failed: the site asked to sign in again' },
+      { title: 'Post the weekly offer', sub: '8 steps · not scheduled', thumb: '#ec4899', meta: 'Recorded 28 Nov · not scheduled' },
+      { title: 'Book the meeting room', sub: '4 steps · not scheduled', thumb: '#f6a825', meta: 'Recorded 20 Nov · not scheduled' },
+      { title: 'Check supplier stock', sub: '7 steps · scheduled daily', thumb: '#8b5cf6', meta: 'Recorded 18 Nov · runs every day at 07:30' }
+    ];
+    const sel = this.state.sel;
+    const list = R.map((r, i) => ({ ...r, cls: i === sel ? 'row sel' : 'row', pick: () => this.setState({ sel: i }) }));
+    const S = [
+      { text: 'Open bank.example and sign in with the saved login', t: '0:04' },
+      { text: 'Go to Accounts, then Statements', t: '0:11' },
+      { text: 'Pick the month', v: 'last month', t: '0:19' },
+      { text: 'Click Download PDF', t: '0:41' },
+      { text: 'Save the file to', v: 'Finance / Statements', t: '0:52', ask: false },
+      { text: 'Tell me in Chats when it’s done', t: '0:58' }
+    ];
+    const steps = S.map((s, i) => ({ ...s, n: i + 1, hasVar: !!s.v, ask: !!s.ask,
+      line: i ? 'inset 0 1px 0 rgba(20,20,24,.06)' : 'none', bg: i === 3 ? '#fff8f6' : '#fff',
+      numBg: i < 3 ? '#1f1f1f' : i === 3 ? '#ff6347' : '#f1f2f4', numInk: i <= 3 ? '#fff' : '#5f6368' }));
+    return { list, cur: R[sel], steps, marks: ['7%', '19%', '33%', '58%', '79%', '92%'] };
+  }
+}
+</script>
+</body>
+</html>

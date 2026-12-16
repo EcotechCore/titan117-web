@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Titan117 settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#e9e9ec}
+a{color:#1a5fd0}a:hover{color:#174ea6}
+.s button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.s svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.s .rb{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:#5f6368;transition:background-color .12s,transform .16s cubic-bezier(.23,1,.32,1)}
+.s .rb:hover{background:rgba(20,20,24,.06);color:#1f1f1f}.s .rb.on{background:rgba(20,20,24,.08);color:#1f1f1f}
+.s .rb:active,.s .pr:active{transform:scale(.96)}
+.s .rb:hover svg.i,.s .nav:hover svg.i{animation:pop .5s cubic-bezier(.34,1.5,.64,1)}
+@keyframes pop{40%{transform:scale(1.14) translateY(-1px)}}
+.s .nav{display:flex;align-items:center;gap:9px;width:100%;height:30px;padding:0 9px;border-radius:8px;font-size:13.5px;color:#3c4043;transition:background-color .1s}
+.s .nav:hover{background:rgba(20,20,24,.05)}.s .nav.on{background:#fff;color:#1f1f1f;font-weight:500;box-shadow:0 0 0 1px rgba(20,20,24,.05),0 1px 2px rgba(20,20,24,.04)}
+.s .pr{transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .12s}
+.s .sel{height:32px;min-width:150px;padding:0 8px 0 11px;border-radius:9px;background:#fff;box-shadow:0 0 0 1px rgba(20,20,24,.1),0 1px 2px rgba(20,20,24,.06);display:flex;align-items:center;gap:8px;font-size:13px;color:#3c4043;justify-content:space-between}
+.s .sel:hover{background:#fafafb}
+.s .sw{width:36px;height:20px;border-radius:999px;position:relative;flex:none;transition:background-color .18s}
+.s .sw i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .32s linear(0,.36,.8,1.09,1.14,1.06,1,.98,1);}
+.s .sw:active i{width:20px}
+@media (prefers-reduced-motion: reduce){.s *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="s" style="width: 1280px; height: 800px; box-sizing: border-box; background: #efeff2; display: grid; grid-template-columns: 56px 296px minmax(0, 1fr); font-family: {{font}}; color: #1f1f1f; font-size: 14px; line-height: 1.45; overflow: hidden">
+
+<dc-import name="Rail" active="settings" hint-size="56px,800px"></dc-import>
+
+<aside aria-label="Settings pages" style="display: flex; flex-direction: column; min-height: 0; padding: 14px 10px 10px 4px">
+<h1 style="margin: 4px 9px 12px; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em">Your settings</h1>
+<label for="find" style="height: 34px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px rgba(20,20,24,.06); display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #6c7277; margin-bottom: 12px"><svg class="i" viewBox="0 0 20 20" style="width: 17px"><circle cx="9" cy="9" r="5.5"></circle><path d="M13 13l3.5 3.5"></path></svg><input id="find" placeholder="Search settings" value="{{q}}" onChange="{{onFind}}" style="flex: 1; border: 0; outline: 0; background: transparent; font: inherit; font-size: 13px; color: #1f1f1f"></label>
+<div style="flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+<sc-if value="{{g.title}}" hint-placeholder-val="{{false}}"><div style="font-size: 12px; color: #6c7277; padding: 12px 9px 4px">{{g.title}}</div></sc-if>
+<sc-for list="{{g.items}}" as="n" hint-placeholder-count="4">
+<button class="{{n.cls}}" onClick="{{n.go}}"><svg class="i" viewBox="0 0 20 20" style="width: 17px; color: #5f6368"><path d="{{n.icon}}"></path></svg>{{n.label}}</button>
+</sc-for>
+</sc-for>
+<sc-if value="{{none}}" hint-placeholder-val="{{false}}"><p style="font-size: 13px; color: #6c7277; padding: 8px 9px; margin: 0">No setting matches.</p></sc-if>
+</div>
+<button class="nav" style="margin-top: 8px; box-shadow: inset 0 1px 0 rgba(20,20,24,.07); border-radius: 0; height: 40px"><svg class="i" viewBox="0 0 20 20" style="width: 17px; color: #5f6368"><path d="M4.5 17.5V3.5M4.5 3.5h9l-1.5 3.5 1.5 3.5h-9"></path></svg>Report a problem</button>
+</aside>
+
+<main style="background: #fff; border-radius: 14px 0 0 0; margin-top: 8px; box-shadow: 0 0 0 1px rgba(20,20,24,.06); min-width: 0; position: relative; overflow: auto">
+<a class="rb" href="Main.dc.html" aria-label="Close settings" style="position: absolute; top: 10px; right: 12px; width: 32px; height: 32px"><svg class="i" viewBox="0 0 20 20" style="width: 17px"><path d="M5 5l10 10M15 5L5 15"></path></svg></a>
+<div style="max-width: 720px; margin: 0 auto; padding: 36px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+<header><h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.015em">{{page.title}}</h2><p style="margin: 4px 0 0; font-size: 13.5px; color: #5f6368">{{page.desc}}</p></header>
+<sc-for list="{{page.sections}}" as="sec" hint-placeholder-count="2">
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600">{{sec.h}}</h3>
+<div style="border-radius: 14px; box-shadow: 0 0 0 1px rgba(20,20,24,.08); overflow: hidden">
+<sc-for list="{{sec.rows}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 24px; padding: 12px 16px; box-shadow: {{r.line}}">
+<div style="flex: 1; min-width: 0"><div style="font-size: 14px; line-height: 20px; display: flex; align-items: center; gap: 7px"><sc-if value="{{r.dot}}" hint-placeholder-val="{{false}}"><span style="width: 7px; height: 7px; border-radius: 50%; background: #2a9a30"></span></sc-if>{{r.t}}</div><div style="font-size: 13px; line-height: 18px; color: #5f6368; margin-top: 2px">{{r.d}}</div></div>
+<sc-if value="{{r.isSwitch}}" hint-placeholder-val="{{false}}"><button class="sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.t}}" onClick="{{r.toggle}}" style="background: {{r.track}}"><i style="transform: translateX({{r.knob}})"></i></button></sc-if>
+<sc-if value="{{r.isSelect}}" hint-placeholder-val="{{false}}"><button class="sel pr" aria-label="{{r.t}}: {{r.v}}">{{r.v}}<svg class="i" viewBox="0 0 20 20" style="width: 14px; color: #6c7277"><path d="M7 8l3-3 3 3M7 12l3 3 3-3"></path></svg></button></sc-if>
+<sc-if value="{{r.isButton}}" hint-placeholder-val="{{false}}"><button class="pr" style="height: 32px; padding: 0 14px; border-radius: 9px; background: {{r.btnBg}}; color: {{r.btnInk}}; box-shadow: {{r.btnRing}}; font-size: 13px; font-weight: 500; white-space: nowrap">{{r.v}}</button></sc-if>
+<sc-if value="{{r.isKbd}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #3c4043; padding: 3px 8px; border-radius: 6px; background: #f4f4f6; box-shadow: inset 0 -1px 0 rgba(20,20,24,.1); white-space: nowrap">{{r.v}}</span></sc-if>
+<sc-if value="{{r.isValue}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #3c4043; white-space: nowrap">{{r.v}}</span></sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"font":{"editor":"enum","options":["Figtree","Inter"],"default":"Figtree"},"actions":{"editor":"enum","options":["Azure gradient","Solid blue"],"default":"Azure gradient"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { page: 'general', q: '', off: {} }; }
+  renderVals() {
+    const I = {
+      gear: 'M10 7.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zM10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4',
+      brush: 'M12.5 3.5l4 4-7 7H5.5v-4zM3 17.5h6',
+      bell: 'M5 13.5V9a5 5 0 0 1 10 0v4.5l1.5 2h-13zM8.5 17.5h3',
+      key: 'M3 6.5h14v8H3zM6 9.5h.01M9 9.5h.01M12 9.5h.01M15 9.5h.01M6.5 12h7',
+      user: 'M10 9.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 17c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5',
+      card: 'M2.5 5.5h15v10h-15zM2.5 8.5h15M5.5 12.5h3',
+      phone: 'M6.5 2.5h7v15h-7zM9.5 15h1',
+      chip: 'M6 6h8v8H6zM8 2.5v3.5M12 2.5v3.5M8 14v3.5M12 14v3.5M2.5 8H6M2.5 12H6M14 8h3.5M14 12h3.5',
+      screen: 'M2.5 4h15v10h-15zM7 17.5h6M10 14v3.5',
+      globe: 'M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM2.5 10h15M10 2.5c2.2 2.2 2.2 12.8 0 15M10 2.5c-2.2 2.2-2.2 12.8 0 15',
+      down: 'M10 3v10M6 9l4 4 4-4M4 17h12',
+      brain: 'M7 4a3 3 0 0 0-3 3v1a3 3 0 0 0 0 5 3 3 0 0 0 3 3h1V4zM13 4a3 3 0 0 1 3 3v1a3 3 0 0 1 0 5 3 3 0 0 1-3 3h-1V4z',
+      plug: 'M7 2.5v4M13 2.5v4M5 6.5h10v3a5 5 0 0 1-10 0zM10 14.5v3',
+      model: 'M10 2.5l6.5 3.75v7.5L10 17.5l-6.5-3.75v-7.5zM10 10v7.5M10 10l6.5-3.75M10 10L3.5 6.25',
+      puzzle: 'M8 3.5h4v2a1.5 1.5 0 0 0 3 0v-2h2.5v4h-2a1.5 1.5 0 0 0 0 3h2v4H13v-2a1.5 1.5 0 0 0-3 0v2H3.5v-11z'
+    };
+    const R = (t, d, kind, v) => ({ t, d, kind, v });
+    const P = {
+      general: { label: 'General', icon: 'gear', title: 'General', desc: 'How tasks run and how you talk to your agents.', sections: [
+        { h: 'Conversations', rows: [
+          R('Send with', 'The keys that send a message. The other one adds a new line.', 'select', 'Enter'),
+          R('Show steps', 'Open the thinking, tool steps and memory changes of each turn by default.', 'switch', false),
+          R('Ask before acting', 'Agents ask before they touch files, the shell, the web or the browser.', 'select', 'Every time'),
+          R('Open links in', 'Links in chats open in your default browser, or in Titan117’s own window.', 'select', 'Default browser') ] },
+        { h: 'Tasks', rows: [
+          R('Keep the laptop awake', 'While a task runs, the laptop doesn’t go to sleep. It sleeps again when the task ends.', 'switch', true),
+          R('Start with Windows', 'Titan117 opens when you sign in, so automations run on time.', 'switch', false) ] } ] },
+      appearance: { label: 'Appearance', icon: 'brush', title: 'Appearance', desc: 'Colours, text and motion on this computer.', sections: [
+        { h: 'Colours', rows: [
+          R('Theme', 'Light for now. Dark and System come later.', 'select', 'Light'),
+          R('Your bubbles', 'In a chat with an agent, your messages take a tint of its colour. Only you see it.', 'select', 'Tinted by agent'),
+          R('Action colour', 'The colour of Approve, Send and counts that need you.', 'select', 'Azure') ] },
+        { h: 'Text', rows: [
+          R('Interface size', 'The size of text and controls in Titan117.', 'select', '100%'),
+          R('Interface font', 'The font of menus, chats and settings.', 'select', 'Figtree'),
+          R('Code font', 'The font of code, file names and the activity log.', 'select', 'System mono') ] },
+        { h: 'Motion', rows: [
+          R('Icon animations', 'Icons move once when you point at a control.', 'switch', true),
+          R('Moving agent faces', 'Faces blink and look around. They stay still on a computer without a graphics chip.', 'switch', true),
+          R('Background blur', 'Menus and dialogs blur what’s behind them.', 'switch', true),
+          R('Reduce motion', 'Follows Windows. Turned on, nothing moves except progress.', 'select', 'Like Windows') ] } ] },
+      sound: { label: 'Notifications and sound', icon: 'bell', title: 'Notifications and sound', desc: 'When Titan117 tells you something, and how it sounds.', sections: [
+        { h: 'Sound', rows: [
+          R('Sound on actions', 'A short sound when you click, open a menu or send.', 'switch', false),
+          R('Task sounds', '“Done” and “needs you” play only when Titan117 isn’t the window in front.', 'switch', true),
+          R('Style', 'Soft is rounder. Click is shorter and drier.', 'select', 'Soft'),
+          R('Volume', 'Only Titan117’s sounds. Windows’ volume still applies.', 'select', '70%') ] },
+        { h: 'Notifications', rows: [
+          R('Desktop notifications', 'When a task finishes or needs you while you’re in another app.', 'switch', true),
+          R('Count on the taskbar', 'The number of tasks that need you, on Titan117’s icon.', 'switch', true) ] } ] },
+      keys: { label: 'Keyboard', icon: 'key', title: 'Keyboard', desc: 'Shortcuts that work anywhere in Titan117.', sections: [
+        { h: 'Shortcuts', rows: [
+          R('Search', 'Tasks, screens, agents and folders.', 'kbd', 'Ctrl K'),
+          R('New task', 'Start a task with Titan.', 'kbd', 'Ctrl N'),
+          R('Show or hide the sidebar', '', 'kbd', 'Ctrl B'),
+          R('Back and forward', '', 'kbd', 'Alt ← / →') ] } ] },
+      profile: { label: 'Profile', icon: 'user', title: 'Profile', desc: 'Your Titan117 account. Everything on this laptop works without it.', sections: [
+        { h: 'Account', rows: [
+          R('Signed in', 'Sign in to use credits, remote control and the web library.', 'button', 'Sign in'),
+          R('Name on shared work', 'Shown on agents and apps you share with your team.', 'select', 'Not set') ] } ] },
+      plan: { label: 'Plan and credits', icon: 'card', title: 'Plan and credits', desc: 'What you have left, and what it costs.', sections: [
+        { h: 'Credits', rows: [
+          R('Credits left', 'Used by models you don’t bring your own key for.', 'value', '1,240'),
+          R('Plan', 'Free. Your own keys always work.', 'button', 'See plans') ] } ] },
+      remote: { label: 'Remote control', icon: 'phone', title: 'Remote control', desc: 'Start and approve tasks from your phone.', sections: [
+        { h: 'Remote control', rows: [
+          R('Allow remote control', 'Off by default. Needs two-factor sign-in on your account.', 'switch', false),
+          R('Connected phones', 'None yet.', 'button', 'Connect a phone') ] } ] },
+      engine: { label: 'Engine and health', icon: 'chip', title: 'Engine and health', desc: 'The part of Titan117 that runs your agents on this laptop.', sections: [
+        { h: 'Engine', rows: [
+          Object.assign(R('Engine running', 'Titan117 v0.1.0. It restarts by itself if it stops.', 'button', 'Setup and health'), { dot: true }),
+          R('Data backups', 'Three copies of your data, one a day, kept next to it.', 'value', 'Today 9:02 AM'),
+          R('Report a problem', 'Sends what went wrong, never your files or chats.', 'button', 'Report') ] } ] },
+      screen: { label: 'Ask about the screen', icon: 'screen', title: 'Ask about the screen', desc: 'Show an agent part of your screen and ask about it.', sections: [
+        { h: 'Pictures', rows: [
+          R('Ask about the screen', 'Ctrl Shift Space, then drag over what you mean.', 'switch', true),
+          R('Pictures go through', 'Pictures use credits, or your own key if the model takes pictures.', 'select', 'Credits') ] } ] },
+      profiles: { label: 'Browser profiles', icon: 'globe', title: 'Browser profiles', desc: 'Each agent signs in to sites in its own profile.', sections: [
+        { h: 'Profiles', rows: [
+          R('Titan', 'The shared profile. 48 MB.', 'button', 'Clear'),
+          R('Client sites', 'Used by Marketing and SEO agent. 12 MB.', 'button', 'Clear') ] } ] },
+      updates: { label: 'Updates', icon: 'down', title: 'Updates', desc: 'Titan117 updates itself when nothing is running.', sections: [
+        { h: 'Updates', rows: [
+          R('Version', 'You have the latest version.', 'value', '0.1.0'),
+          R('Install updates by themselves', 'Restarts only when no task is running.', 'switch', true) ] } ] },
+      memory: { label: 'Memory', icon: 'brain', title: 'Memory', desc: 'What your agents remember about you and your work.', sections: [ { h: 'Memory', rows: [ R('Memories', '23 saved. Agents ask before saving anything new.', 'button', 'Open') ] } ] },
+      connectors: { label: 'Connectors', icon: 'plug', title: 'Connectors', desc: 'Your own accounts that agents can use, acting as you.', sections: [ { h: 'Connected', rows: [ R('GitHub', 'Connected as you.', 'button', 'Manage'), R('Gmail', 'Not connected.', 'button', 'Connect') ] } ] },
+      models: { label: 'Models and keys', icon: 'model', title: 'Models and keys', desc: 'Which model each agent uses, and your own keys.', sections: [ { h: 'Models', rows: [ R('Default model', 'Used by new tasks.', 'select', 'Claude Sonnet 5.5'), R('Your own keys', 'Kept in Windows’ credential store, never in the app.', 'button', 'Add a key') ] } ] },
+      addons: { label: 'Add-ons', icon: 'puzzle', title: 'Add-ons', desc: 'Tools and skills added to your agents.', sections: [ { h: 'Installed', rows: [ R('Skill library', '12 skills.', 'button', 'Open') ] } ] }
+    };
+    const G = [
+      { title: '', ids: ['general', 'appearance', 'sound', 'keys'] },
+      { title: 'Account', ids: ['profile', 'plan', 'remote'] },
+      { title: 'This computer', ids: ['engine', 'screen', 'profiles', 'updates'] },
+      { title: 'Customize', ids: ['memory', 'connectors', 'models', 'addons'] }
+    ];
+    const q = (this.state.q || '').trim().toLowerCase();
+    const hit = (id) => !q || [P[id].label, ...P[id].sections.flatMap((s) => s.rows.map((r) => r.t + ' ' + r.d))].join(' ').toLowerCase().includes(q);
+    const groups = G.map((g) => ({ title: g.title, items: g.ids.filter(hit).map((id) => ({
+      label: P[id].label, icon: I[P[id].icon], cls: id === this.state.page ? 'nav on' : 'nav',
+      go: () => this.setState({ page: id }) })) })).filter((g) => g.items.length);
+    const grad = (this.props.actions ?? 'Azure gradient') === 'Azure gradient';
+    const action = grad ? 'linear-gradient(135deg,#5b9dff 0%,#3a86ff 50%,#2fb4f0 100%)' : '#2f7cf6';
+    const p = P[this.state.page];
+    const off = this.state.off;
+    const page = { title: p.title, desc: p.desc, sections: p.sections.map((s, si) => ({ h: s.h, rows: s.rows.map((r, ri) => {
+      const key = this.state.page + si + ri;
+      const on = r.kind === 'switch' ? (key in off ? off[key] : r.v) : false;
+      const first = ri === 0;
+      const primary = r.kind === 'button' && (r.v === 'Sign in' || r.v === 'Connect a phone');
+      return { t: r.t, d: r.d, v: r.v, dot: !!r.dot,
+        line: first ? 'none' : 'inset 0 1px 0 rgba(20,20,24,.07)',
+        isSwitch: r.kind === 'switch', isSelect: r.kind === 'select', isButton: r.kind === 'button', isKbd: r.kind === 'kbd', isValue: r.kind === 'value',
+        on: String(on), track: on ? '#2f7cf6' : '#d9dadd', knob: on ? '16px' : '0px',
+        btnBg: primary ? action : '#fff', btnInk: primary ? '#fff' : '#3c4043', btnRing: primary ? 'inset 0 1px 0 rgba(255,255,255,.3), 0 1px 2px rgba(20,40,90,.2)' : '0 0 0 1px rgba(20,20,24,.1), 0 1px 2px rgba(20,20,24,.05)',
+        toggle: () => this.setState({ off: { ...off, [key]: !on } }) };
+    }) })) };
+    const font = (this.props.font ?? 'Figtree') === 'Inter' ? "'Inter', system-ui, sans-serif" : "'Figtree', system-ui, sans-serif";
+    return { groups, none: groups.length === 0, page, q: this.state.q, onFind: (e) => this.setState({ q: e.target.value }), font };
+  }
+}
+</script>
+</body>
+</html>

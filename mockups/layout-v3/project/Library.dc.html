@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Titan117 library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1a5fd0}a:hover{color:#174ea6}
+.lb button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.lb svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.lb .pr{transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .12s}
+.lb .pr:active{transform:scale(.97)}
+.lb .card{transition:transform .16s cubic-bezier(.23,1,.32,1),box-shadow .16s}
+.lb .card:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(20,20,24,.08),0 12px 24px -14px rgba(20,20,24,.3)}
+.lb .tab{height:32px;padding:0 12px;border-radius:9px;font-size:13.5px;color:#5f6368;display:flex;align-items:center;gap:6px}
+.lb .tab:hover{background:rgba(20,20,24,.05)}.lb .tab.on{background:#fff;color:#1f1f1f;font-weight:500;box-shadow:0 0 0 1px rgba(20,20,24,.06),0 1px 2px rgba(20,20,24,.06)}
+.lb .panel{animation:in .3s cubic-bezier(.22,1,.36,1)}
+@keyframes in{from{opacity:0;filter:blur(3px);transform:translateY(4px)}}
+@media (prefers-reduced-motion: reduce){.lb *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="lb" style="width: 1280px; height: 800px; box-sizing: border-box; background: #efeff2; display: grid; grid-template-columns: 56px minmax(0, 1fr); font-family: 'Figtree', system-ui, sans-serif; color: #1f1f1f; font-size: 14px; line-height: 1.45; overflow: hidden">
+<dc-import name="Rail" active="library" hint-size="56px,800px"></dc-import>
+<main style="background: #fff; border-radius: 14px 0 0 0; margin-top: 8px; box-shadow: 0 0 0 1px rgba(20,20,24,.06); min-width: 0; overflow: auto">
+<div style="max-width: 1040px; margin: 0 auto; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 18px">
+<header style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+<div style="flex: 1; min-width: 240px"><h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.015em">Library</h1><p style="margin: 2px 0 0; font-size: 13.5px; color: #5f6368">What you and your agents keep: documents, things they made, and the skills they follow.</p></div>
+<label for="lib-q" style="width: 280px; height: 36px; border-radius: 999px; background: #f4f4f6; display: flex; align-items: center; gap: 8px; padding: 0 14px; color: #6c7277"><svg class="i" viewBox="0 0 20 20" style="width: 16px"><circle cx="9" cy="9" r="5.5"></circle><path d="M13 13l3.5 3.5"></path></svg><input id="lib-q" placeholder="Search the library" style="flex: 1; border: 0; outline: 0; background: transparent; font: inherit; font-size: 13.5px; color: #1f1f1f"></label>
+</header>
+<div role="tablist" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #f4f4f6; align-self: flex-start">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button role="tab" aria-selected="{{t.on}}" class="{{t.cls}}" onClick="{{t.go}}">{{t.label}}<span style="font-size: 12px; color: #8a8f94">{{t.count}}</span></button></sc-for>
+</div>
+
+<sc-if value="{{isDocs}}" hint-placeholder-val="{{true}}">
+<div class="panel" style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px">
+<sc-for list="{{folders}}" as="f" hint-placeholder-count="4">
+<button class="card" style="text-align: left; border-radius: 14px; box-shadow: 0 0 0 1px rgba(20,20,24,.08); padding: 14px; display: flex; gap: 12px; align-items: center">
+<span style="width: 38px; height: 38px; border-radius: 11px; background: #f1f7ff; display: grid; place-items: center; flex: none"><svg class="i" viewBox="0 0 20 20" style="color: #2f7cf6"><path d="M2.5 6a1.5 1.5 0 0 1 1.5-1.5h3.5l2 2h6.5A1.5 1.5 0 0 1 17.5 8v6.5A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z"></path></svg></span>
+<span><span style="display: block; font-weight: 500">{{f.name}}</span><span style="font-size: 12.5px; color: #5f6368">{{f.sub}}</span></span>
+</button>
+</sc-for>
+</div>
+<section>
+<h2 style="margin: 0 0 8px; font-size: 14px; font-weight: 600">Recent</h2>
+<div style="border-radius: 14px; box-shadow: 0 0 0 1px rgba(20,20,24,.08); overflow: hidden">
+<sc-for list="{{docs}}" as="d" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; box-shadow: {{d.line}}">
+<span style="width: 30px; height: 36px; border-radius: 6px; background: {{d.tint}}; color: {{d.ink}}; font-size: 9.5px; font-weight: 700; display: grid; place-items: center; flex: none; letter-spacing: .02em">{{d.ext}}</span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 500">{{d.name}}</span><span style="font-size: 12.5px; color: #5f6368">{{d.where}}</span></span>
+<span style="font-size: 12.5px; color: #6c7277">{{d.when}}</span>
+<button class="pr" style="height: 30px; padding: 0 12px; border-radius: 8px; box-shadow: 0 0 0 1px rgba(20,20,24,.1); font-size: 12.5px; font-weight: 500">Ask about it</button>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{isMade}}" hint-placeholder-val="{{false}}">
+<div class="panel" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px">
+<sc-for list="{{made}}" as="m" hint-placeholder-count="6">
+<button class="card" style="text-align: left; border-radius: 16px; box-shadow: 0 0 0 1px rgba(20,20,24,.08); overflow: hidden">
+<span style="display: block; height: 120px; background: {{m.bg}}; position: relative"><span style="position: absolute; left: 16px; right: 40px; top: 18px; height: 10px; border-radius: 4px; background: rgba(255,255,255,.85)"></span><span style="position: absolute; left: 16px; right: 70px; top: 36px; height: 7px; border-radius: 4px; background: rgba(255,255,255,.6)"></span><span style="position: absolute; left: 16px; right: 16px; bottom: 16px; height: 44px; border-radius: 8px; background: rgba(255,255,255,.5)"></span></span>
+<span style="display: flex; gap: 10px; align-items: center; padding: 10px 12px"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path d="{{m.d}}" fill="{{m.c}}"></path><rect x="16.5" y="19" width="5" height="10" rx="2.5" fill="#1f1f1f"></rect><rect x="26.5" y="19" width="5" height="10" rx="2.5" fill="#1f1f1f"></rect></svg><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 500; font-size: 13.5px">{{m.name}}</span><span style="font-size: 12px; color: #5f6368">{{m.sub}}</span></span></span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isSkills}}" hint-placeholder-val="{{false}}">
+<div class="panel" style="border-radius: 14px; box-shadow: 0 0 0 1px rgba(20,20,24,.08); overflow: hidden">
+<sc-for list="{{skills}}" as="s" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 14px; padding: 12px 16px; box-shadow: {{s.line}}">
+<span style="width: 34px; height: 34px; border-radius: 10px; background: #f4f4f6; display: grid; place-items: center; flex: none"><svg class="i" viewBox="0 0 20 20" style="color: #5f6368"><path d="M5 3.5h8.5l2 2V16a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5zM7.5 8h5M7.5 11h5M7.5 14h3"></path></svg></span>
+<span style="flex: 1; min-width: 0"><span style="display: flex; gap: 8px; align-items: center"><strong style="font-weight: 500">{{s.name}}</strong><span style="font-size: 11.5px; padding: 1px 6px; border-radius: 5px; background: rgba(20,20,24,.05); color: #5f6368">{{s.rev}}</span><sc-if value="{{s.mine}}" hint-placeholder-val="{{false}}"><span style="font-size: 11.5px; padding: 1px 6px; border-radius: 5px; background: #fff4e5; color: #8a5300">Edited by you</span></sc-if></span><span style="font-size: 12.5px; color: #5f6368">{{s.desc}}</span></span>
+<span style="font-size: 12.5px; color: #6c7277; white-space: nowrap">{{s.used}}</span>
+<button class="pr" style="height: 30px; padding: 0 12px; border-radius: 8px; box-shadow: 0 0 0 1px rgba(20,20,24,.1); font-size: 12.5px; font-weight: 500">Try</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'docs' }; }
+  renderVals() {
+    const tab = this.state.tab;
+    const T = [['docs', 'Documents', '214'], ['made', 'Made by agents', '38'], ['skills', 'Skills', '12']];
+    const tabs = T.map(([id, label, count]) => ({ label, count, on: String(id === tab), cls: id === tab ? 'tab on' : 'tab', go: () => this.setState({ tab: id }) }));
+    const L = (arr) => arr.map((x, i) => ({ ...x, line: i ? 'inset 0 1px 0 rgba(20,20,24,.06)' : 'none' }));
+    const ext = { PDF: ['#fdeeee', '#b3261e'], DOCX: ['#e8f0fe', '#1a5fd0'], XLSX: ['#e7f6ec', '#1e7a3a'], MD: ['#f1f2f4', '#3c4043'] };
+    const docs = L([
+      { name: 'Supplier contract 2027.pdf', where: 'Contracts · read by Titan today', when: '2:10 PM', ext: 'PDF' },
+      { name: 'Invoice 1042 Acme.pdf', where: 'Invoices · filed automatically', when: '11:02 AM', ext: 'PDF' },
+      { name: 'Q4 numbers.xlsx', where: 'Finance', when: 'Yesterday', ext: 'XLSX' },
+      { name: 'Launch plan.docx', where: 'shop-site', when: 'Mon', ext: 'DOCX' },
+      { name: 'Brand voice.md', where: 'Marketing', when: '9 Dec', ext: 'MD' }
+    ]).map((d) => ({ ...d, tint: ext[d.ext][0], ink: ext[d.ext][1] }));
+    const folders = [
+      { name: 'Contracts', sub: '18 documents' }, { name: 'Invoices', sub: '142 documents' },
+      { name: 'Finance', sub: '31 documents' }, { name: 'Marketing', sub: '23 documents' }
+    ];
+    const S = { sq: 'M24 6c13 0 18 5 18 18s-5 18-18 18S6 37 6 24 11 6 24 6z', cl: 'M15 39a9 9 0 0 1-2.2-17.7A11.5 11.5 0 0 1 35 17a9.5 9.5 0 0 1 1.5 22z', ci: 'M24 6a18 18 0 1 1 0 36a18 18 0 1 1 0-36z', ca: 'M17 11h14a13 13 0 0 1 0 26H17a13 13 0 0 1 0-26z', dr: 'M24 4.5c7 9 16.5 15.5 16.5 25.5a16.5 16.5 0 0 1-33 0C7.5 20 17 13.5 24 4.5z', hx: 'M24 5l17 9.5v19L24 43 7 33.5v-19z' };
+    const made = [
+      { name: 'Launch banner', sub: 'App builder · picture', bg: 'linear-gradient(135deg,#f6a825,#ff6347)', d: S.ca, c: '#f6a825' },
+      { name: 'Competitor price table', sub: 'Web watcher · table', bg: 'linear-gradient(135deg,#8b5cf6,#5b9dff)', d: S.hx, c: '#8b5cf6' },
+      { name: 'Launch post drafts', sub: 'Marketing · document', bg: 'linear-gradient(135deg,#ec4899,#f6a825)', d: S.cl, c: '#ec4899' },
+      { name: 'Pricing keywords report', sub: 'SEO · report', bg: 'linear-gradient(135deg,#7c3aed,#ec4899)', d: S.dr, c: '#7c3aed' },
+      { name: 'Weekly report, 14 Dec', sub: 'Titan · report', bg: 'linear-gradient(135deg,#ff6347,#f6a825)', d: S.ci, c: '#ff6347' },
+      { name: 'Invoice tracker', sub: 'Code builder · app', bg: 'linear-gradient(135deg,#0db5ed,#14a37f)', d: S.sq, c: '#0db5ed' }
+    ];
+    const skills = L([
+      { name: 'Weekly report', rev: 'Revision 4', desc: 'The numbers, what changed and what needs you, on one page.', used: '3 agents' },
+      { name: 'File an invoice', rev: 'Revision 2', desc: 'Read the invoice, name the file, add it to the list.', used: 'Titan', mine: true },
+      { name: 'Launch notes', rev: 'From the marketplace', desc: 'Release notes from finished work, with a checklist.', used: '2 agents' },
+      { name: 'Reply to a client', rev: 'Revision 1', desc: 'A draft in your voice. Never sends.', used: 'Titan' },
+      { name: 'Meeting actions', rev: 'From the marketplace', desc: 'Decisions, owners and dates from meeting notes.', used: 'Titan' }
+    ]).map((s) => ({ ...s, mine: !!s.mine }));
+    return { tabs, isDocs: tab === 'docs', isMade: tab === 'made', isSkills: tab === 'skills', docs, folders, made, skills };
+  }
+}
+</script>
+</body>
+</html>
