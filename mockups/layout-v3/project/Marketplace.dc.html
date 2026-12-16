@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Titan117 marketplace</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1a5fd0}a:hover{color:#174ea6}
+.mk button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.mk svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.mk .pr{transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .12s,box-shadow .16s}
+.mk .pr:active{transform:scale(.96)}
+.mk .card{transition:transform .16s cubic-bezier(.23,1,.32,1),box-shadow .16s}
+.mk .card:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(20,20,24,.08),0 14px 28px -16px rgba(20,20,24,.35)}
+.mk .card:hover .face{animation:hop .5s cubic-bezier(.34,1.5,.64,1)}
+@keyframes hop{40%{transform:translateY(-3px) scale(1.06)}}
+.mk .tab{height:32px;padding:0 12px;border-radius:9px;font-size:13.5px;color:#5f6368}
+.mk .tab:hover{background:rgba(20,20,24,.05)}.mk .tab.on{background:#fff;color:#1f1f1f;font-weight:500;box-shadow:0 0 0 1px rgba(20,20,24,.06),0 1px 2px rgba(20,20,24,.06)}
+.mk .chip{height:30px;padding:0 12px;border-radius:999px;font-size:13px;color:#3c4043;box-shadow:inset 0 0 0 1px rgba(20,20,24,.1)}
+.mk .chip:hover{background:#f4f4f6}.mk .chip.on{background:#1f1f1f0d;box-shadow:inset 0 0 0 1px rgba(20,20,24,.25);color:#1f1f1f;font-weight:500}
+.mk .sheet{animation:sheet .4s cubic-bezier(.22,1,.36,1)}
+@keyframes sheet{from{opacity:0;transform:translateX(24px)}}
+@media (prefers-reduced-motion: reduce){.mk *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="mk" style="width: 1280px; height: 800px; box-sizing: border-box; background: #efeff2; display: grid; grid-template-columns: 56px minmax(0, 1fr); font-family: 'Figtree', system-ui, sans-serif; color: #1f1f1f; font-size: 14px; line-height: 1.45; overflow: hidden">
+<dc-import name="Rail" active="marketplace" hint-size="56px,800px"></dc-import>
+<main style="background: #fff; border-radius: 14px 0 0 0; margin-top: 8px; box-shadow: 0 0 0 1px rgba(20,20,24,.06); min-width: 0; overflow: auto; position: relative">
+<div style="max-width: 1080px; margin: 0 auto; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 18px">
+<header style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+<div style="flex: 1; min-width: 260px"><h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.015em">Marketplace</h1><p style="margin: 2px 0 0; font-size: 13.5px; color: #5f6368">Ready-made agents, skills and connections, written and checked by the Titan117 team.</p></div>
+<label for="mk-q" style="width: 280px; height: 36px; border-radius: 999px; background: #f4f4f6; display: flex; align-items: center; gap: 8px; padding: 0 14px; color: #6c7277"><svg class="i" viewBox="0 0 20 20" style="width: 16px"><circle cx="9" cy="9" r="5.5"></circle><path d="M13 13l3.5 3.5"></path></svg><input id="mk-q" placeholder="Search the marketplace" style="flex: 1; border: 0; outline: 0; background: transparent; font: inherit; font-size: 13.5px; color: #1f1f1f"></label>
+</header>
+<div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+<div role="tablist" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #f4f4f6">
+<sc-for list="{{shelves}}" as="t" hint-placeholder-count="4"><button role="tab" aria-selected="{{t.on}}" class="{{t.cls}}" onClick="{{t.go}}">{{t.label}}</button></sc-for>
+</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="6"><button class="{{c.cls}}" onClick="{{c.go}}">{{c.label}}</button></sc-for>
+</div>
+</div>
+
+<section aria-label="Featured" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+<sc-for list="{{featured}}" as="f" hint-placeholder-count="3">
+<button class="card" onClick="{{f.open}}" style="text-align: left; border-radius: 18px; padding: 18px; background: {{f.wash}}; box-shadow: 0 0 0 1px rgba(20,20,24,.06); display: flex; flex-direction: column; gap: 10px; min-height: 150px">
+<span style="display: flex; align-items: center; gap: 10px"><span class="face" style="width: 48px; height: 48px; border-radius: 15px; background: #fff; display: grid; place-items: center; box-shadow: 0 6px 14px -8px rgba(20,20,24,.35)"><svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><path d="{{f.d}}" fill="{{f.c}}"></path><rect x="16.5" y="19" width="5" height="10" rx="2.5" fill="#1f1f1f"></rect><rect x="26.5" y="19" width="5" height="10" rx="2.5" fill="#1f1f1f"></rect></svg></span><span style="font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #5f6368">Featured</span></span>
+<span style="font-size: 17px; font-weight: 600; letter-spacing: -0.01em">{{f.name}}</span>
+<span style="font-size: 13px; color: #3c4043; line-height: 18px">{{f.job}}</span>
+</button>
+</sc-for>
+</section>
+
+<section>
+<h2 style="margin: 4px 0 10px; font-size: 14px; font-weight: 600">{{shelfTitle}}</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="8">
+<div class="card" style="border-radius: 14px; box-shadow: 0 0 0 1px rgba(20,20,24,.08); padding: 12px 12px 12px 14px; display: flex; gap: 12px; align-items: center">
+<button onClick="{{it.open}}" style="display: flex; gap: 12px; align-items: center; flex: 1; min-width: 0; text-align: left">
+<span class="face" style="width: 40px; height: 40px; border-radius: 12px; background: {{it.tile}}; display: grid; place-items: center; flex: none"><sc-if value="{{it.isAgent}}" hint-placeholder-val="{{true}}"><svg width="32" height="32" viewBox="0 0 48 48" aria-hidden="true"><path d="{{it.d}}" fill="{{it.c}}"></path><rect x="16.5" y="19" width="5" height="10" rx="2.5" fill="#1f1f1f"></rect><rect x="26.5" y="19" width="5" height="10" rx="2.5" fill="#1f1f1f"></rect></svg></sc-if><sc-if value="{{it.isOther}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; font-weight: 700; color: {{it.c}}">{{it.mono}}</span></sc-if></span>
+<span style="flex: 1; min-width: 0"><span style="display: flex; align-items: center; gap: 6px"><strong style="font-weight: 600; font-size: 14px">{{it.name}}</strong><svg viewBox="0 0 20 20" width="14" height="14" aria-label="Checked by Titan117"><path d="M10 1.8l2.1 1.6 2.6-.2.8 2.5 2.2 1.4-.9 2.5.9 2.5-2.2 1.4-.8 2.5-2.6-.2L10 18.2l-2.1-1.6-2.6.2-.8-2.5-2.2-1.4.9-2.5-.9-2.5 2.2-1.4.8-2.5 2.6.2z" fill="#2f7cf6"></path><path d="M6.8 10.2l2.1 2.1 4.3-4.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span style="display: block; font-size: 12.5px; color: #5f6368; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{it.job}}</span></span>
+</button>
+<button class="pr" onClick="{{it.add}}" style="height: 30px; padding: 0 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600; background: {{it.btnBg}}; color: {{it.btnInk}}; box-shadow: {{it.btnRing}}; white-space: nowrap">{{it.btn}}</button>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+
+<sc-if value="{{hasOpen}}" hint-placeholder-val="{{false}}">
+<button aria-label="Close" onClick="{{close}}" style="position: absolute; inset: 0; background: rgba(20,20,24,.08); cursor: default"></button>
+<aside class="sheet" aria-label="{{open.name}}" style="position: absolute; top: 10px; right: 10px; bottom: 10px; width: 440px; background: #fff; border-radius: 18px; box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(20,20,24,.08), 0 30px 70px -24px rgba(20,20,24,.4); display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 20px 22px 16px; display: flex; gap: 14px; align-items: flex-start; box-shadow: inset 0 -1px 0 rgba(20,20,24,.07)">
+<span style="width: 56px; height: 56px; border-radius: 17px; background: {{open.tile}}; display: grid; place-items: center; flex: none"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="{{open.d}}" fill="{{open.c}}"></path><rect x="16.5" y="19" width="5" height="10" rx="2.5" fill="#1f1f1f"></rect><rect x="26.5" y="19" width="5" height="10" rx="2.5" fill="#1f1f1f"></rect></svg></span>
+<div style="flex: 1"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.01em">{{open.name}}</h2><p style="margin: 2px 0 0; font-size: 13px; color: #5f6368">Agent · by Titan117 · checked by our team</p></div>
+<button class="pr" onClick="{{close}}" aria-label="Close" style="width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #5f6368"><svg class="i" viewBox="0 0 20 20" style="width: 16px"><path d="M5 5l10 10M15 5L5 15"></path></svg></button>
+</div>
+<div style="flex: 1; overflow: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 16px; font-size: 13.5px; line-height: 20px">
+<p style="margin: 0; font-size: 15px; line-height: 22px">{{open.job}}</p>
+<div><h3 style="margin: 0 0 6px; font-size: 13px; font-weight: 600">What it reads</h3><p style="margin: 0; color: #3c4043">{{open.reads}}</p></div>
+<div><h3 style="margin: 0 0 6px; font-size: 13px; font-weight: 600">What you get</h3><p style="margin: 0; color: #3c4043">{{open.gives}}</p></div>
+<div style="border-radius: 12px; background: #fff8f0; box-shadow: inset 0 0 0 1px #fde2bf; padding: 10px 12px"><h3 style="margin: 0 0 4px; font-size: 13px; font-weight: 600; color: #8a5300">Never without your yes</h3><p style="margin: 0; color: #6b4a12">{{open.never}}</p></div>
+<div><h3 style="margin: 0 0 6px; font-size: 13px; font-weight: 600">Comes with</h3><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{open.skills}}" as="s" hint-placeholder-count="2"><span style="font-size: 12.5px; padding: 3px 9px; border-radius: 999px; background: #f4f4f6">{{s}}</span></sc-for></div></div>
+<p style="margin: 0; font-size: 12.5px; color: #6c7277">Adding it shows what it may use first, on this laptop. You can edit it afterwards; updates never overwrite your edits.</p>
+</div>
+<div style="padding: 14px 22px 18px; display: flex; gap: 8px; box-shadow: inset 0 1px 0 rgba(20,20,24,.07)">
+<button class="pr" style="height: 40px; padding: 0 16px; border-radius: 11px; box-shadow: 0 0 0 1px rgba(20,20,24,.1); font-weight: 500">Copy link</button>
+<button class="pr" onClick="{{open.add}}" style="flex: 1; height: 40px; border-radius: 11px; background: {{open.bigBg}}; color: {{open.bigInk}}; font-weight: 600; box-shadow: {{open.bigRing}}">{{open.bigLabel}}</button>
+</div>
+</aside>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { shelf: 'agents', cat: 'All', added: { 'Bookkeeper': true }, open: null }; }
+  renderVals() {
+    const S = { sq: 'M24 6c13 0 18 5 18 18s-5 18-18 18S6 37 6 24 11 6 24 6z', cl: 'M15 39a9 9 0 0 1-2.2-17.7A11.5 11.5 0 0 1 35 17a9.5 9.5 0 0 1 1.5 22z', pb: 'M23 6.5c11-1 19.5 6 19.5 16.5 0 11-8 19.5-19.5 18.5C12 40.5 5.5 33 6.5 23 7.5 13 13.5 7.5 23 6.5z', ca: 'M17 11h14a13 13 0 0 1 0 26H17a13 13 0 0 1 0-26z', dr: 'M24 4.5c7 9 16.5 15.5 16.5 25.5a16.5 16.5 0 0 1-33 0C7.5 20 17 13.5 24 4.5z', hx: 'M24 5l17 9.5v19L24 43 7 33.5v-19z', tr: 'M24 7l18 32H6z' };
+    const A = [
+      { name: 'Bookkeeper', cat: 'Finance', d: S.sq, c: '#14a37f', job: 'Files invoices and receipts, and keeps the month’s list ready for your accountant.', reads: 'Invoices and receipts in the folders you allow, and emails you forward to it.', gives: 'Each file renamed and filed, a monthly list with totals, and the ones it couldn’t read, apart.', never: 'Pay, send anything to anyone, or delete a file.', skills: ['File an invoice', 'Monthly list'] },
+      { name: 'Client replies', cat: 'Sales', d: S.cl, c: '#ec4899', job: 'Drafts replies to client emails in your voice, with the facts it used.', reads: 'The client’s email, earlier replies, and your brand voice.', gives: 'A draft reply and the lines it took its facts from.', never: 'Send an email or promise a price or date you didn’t write down.', skills: ['Reply to a client', 'Brand voice'] },
+      { name: 'Morning brief', cat: 'Productivity', d: S.pb, c: '#ff6347', job: 'One screen each morning: today’s meetings, what’s due, and what waits for you.', reads: 'Your calendar and inbox if connected, and your open tasks.', gives: 'A brief in Chats at the time you choose.', never: 'Reply, accept or decline anything.', skills: ['Daily brief'] },
+      { name: 'Grant finder', cat: 'Research', d: S.dr, c: '#7c3aed', job: 'Finds grants and public tenders that fit your company, with deadlines and sources.', reads: 'Public grant sites and your company profile.', gives: 'A dated list with links, what each needs, and the deadline.', never: 'Apply, sign up or share your details.', skills: ['Evidence brief'] },
+      { name: 'Offer writer', cat: 'Sales', d: S.ca, c: '#f6a825', job: 'Turns a call or an email into a priced offer from your price list.', reads: 'Your price list, past offers, and the client’s request.', gives: 'An offer document and what it assumed.', never: 'Send the offer or change your prices.', skills: ['Offer', 'Price list'] },
+      { name: 'Review replier', cat: 'Marketing', d: S.hx, c: '#8b5cf6', job: 'Drafts calm, short answers to your new online reviews.', reads: 'New reviews on the sites you connect.', gives: 'One draft per review, flagged when it needs you.', never: 'Post a reply.', skills: ['Brand voice'] },
+      { name: 'Hiring helper', cat: 'Team', d: S.tr, c: '#0db5ed', job: 'Writes the job post and sorts applications against what you need.', reads: 'The role you describe and the applications in a folder you allow.', gives: 'A job post and a short list with reasons.', never: 'Contact or reject anyone.', skills: ['Job post', 'Shortlist'] },
+      { name: 'Website checker', cat: 'Web', d: S.pb, c: '#2a9a30', job: 'Checks your site every week: broken links, slow pages, forms that fail.', reads: 'Your public website.', gives: 'A weekly list of what broke and where.', never: 'Change your website.', skills: ['Site check'] }
+    ];
+    const Sk = [['Weekly report', 'The numbers, what changed and what needs you.'], ['Meeting actions', 'Decisions, owners and dates from notes.'], ['Offer', 'A priced offer from your price list.'], ['Brand voice', 'Write like your company does.'], ['Reply to a client', 'A draft in your voice. Never sends.'], ['Monthly list', 'Totals for your accountant.']];
+    const Co = [['Gmail', '#d93025', 'GM'], ['Google Calendar', '#1a73e8', 'GC'], ['Outlook', '#0a64ad', 'OL'], ['Notion', '#1f1f1f', 'N'], ['Slack', '#611f69', 'SL'], ['GitHub', '#1f1f1f', 'GH'], ['Stripe', '#635bff', 'ST'], ['Shopify', '#5e8e3e', 'SH']];
+    const Te = [['Invoice tracker', 'A sidebar app: invoices, due dates, paid or not.'], ['Booking page', 'A one-page site where clients pick a time.'], ['Clients', 'A small CRM for people and deals.'], ['Stock list', 'Products, counts and reorder alerts.']];
+    const shelf = this.state.shelf, cat = this.state.cat, added = this.state.added;
+    const shelves = [['agents', 'Agents'], ['skills', 'Skills'], ['connectors', 'Connectors'], ['templates', 'App templates']].map(([id, label]) => ({ label, on: String(id === shelf), cls: id === shelf ? 'tab on' : 'tab', go: () => this.setState({ shelf: id, cat: 'All' }) }));
+    const cats = ['All', 'Finance', 'Sales', 'Marketing', 'Productivity', 'Research'].map((c) => ({ label: c, cls: c === cat ? 'chip on' : 'chip', go: () => this.setState({ cat: c }) }));
+    const btn = (name, verb) => {
+      const on = !!added[name];
+      return { btn: on ? 'Added' : verb, btnBg: on ? '#e9f7ec' : '#fff', btnInk: on ? '#1e7a3a' : '#1f1f1f', btnRing: on ? 'none' : '0 0 0 1px rgba(20,20,24,.12), 0 1px 2px rgba(20,20,24,.06)',
+        add: () => this.setState({ added: { ...added, [name]: !on } }) };
+    };
+    const openIt = (a) => () => this.setState({ open: a.name });
+    let items;
+    if (shelf === 'agents') items = A.filter((a) => cat === 'All' || a.cat === cat).map((a) => ({ ...a, isAgent: true, isOther: false, tile: a.c + '1f', open: openIt(a), ...btn(a.name, 'Add') }));
+    else if (shelf === 'skills') items = Sk.map(([name, job]) => ({ name, job, isAgent: false, isOther: true, mono: 'Sk', c: '#5f6368', tile: '#f4f4f6', open: () => {}, ...btn(name, 'Add') }));
+    else if (shelf === 'connectors') items = Co.map(([name, c, mono]) => ({ name, job: 'Acts as you, with your own account', isAgent: false, isOther: true, mono, c, tile: c + '14', open: () => {}, ...btn(name, 'Connect') }));
+    else items = Te.map(([name, job]) => ({ name, job, isAgent: false, isOther: true, mono: 'App', c: '#1a5fd0', tile: '#f1f7ff', open: () => {}, ...btn(name, 'Use') }));
+    const washes = ['linear-gradient(160deg,#eafaf4,#fff 70%)', 'linear-gradient(160deg,#fff0ed,#fff 70%)', 'linear-gradient(160deg,#f4f0ff,#fff 70%)'];
+    const featured = [A[0], A[2], A[3]].map((a, i) => ({ ...a, wash: washes[i], open: openIt(a) }));
+    const o = A.find((a) => a.name === this.state.open);
+    const open = o ? (() => { const on = !!added[o.name]; return { ...o, tile: o.c + '1f', bigLabel: on ? 'Added to your team' : 'Add to your team', bigBg: on ? '#e9f7ec' : 'linear-gradient(135deg,#5b9dff 0%,#3a86ff 50%,#2fb4f0 100%)', bigInk: on ? '#1e7a3a' : '#fff', bigRing: on ? 'none' : 'inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px -8px rgba(47,124,246,.6)', add: () => this.setState({ added: { ...added, [o.name]: !on } }) }; })() : { name: '', skills: [] };
+    const titles = { agents: cat === 'All' ? 'All agents' : cat + ' agents', skills: 'Skills', connectors: 'Connectors', templates: 'App templates' };
+    return { shelves, cats, featured, items, shelfTitle: titles[shelf], hasOpen: !!o, open, close: () => this.setState({ open: null }) };
+  }
+}
+</script>
+</body>
+</html>

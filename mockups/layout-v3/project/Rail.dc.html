@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Titan117 icon column</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+.rl a,.rl button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-decoration:none}
+.rl svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.rl .rb{position:relative;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#5f6368;transition:background-color .12s,transform .16s cubic-bezier(.23,1,.32,1)}
+.rl .rb:hover{background:rgba(20,20,24,.06);color:#1f1f1f}
+.rl .rb.on{background:#fff;color:#1f1f1f;box-shadow:0 0 0 1px rgba(20,20,24,.06),0 1px 3px rgba(20,20,24,.08)}
+.rl .rb:active{transform:scale(.94)}
+.rl .rb:hover svg.i,.rl .rb:hover .face{animation:pop .5s cubic-bezier(.34,1.5,.64,1)}
+@keyframes pop{40%{transform:scale(1.14) translateY(-1px)}}
+.rl .rb .tip{position:absolute;left:46px;top:50%;transform:translate(-4px,-50%);opacity:0;pointer-events:none;white-space:nowrap;font-size:12px;font-weight:500;padding:4px 8px;border-radius:7px;background:#1f1f1f;color:#fff;transition:opacity .12s,transform .16s cubic-bezier(.23,1,.32,1);z-index:5}
+.rl .rb:hover .tip{opacity:1;transform:translate(0,-50%)}
+@media (prefers-reduced-motion: reduce){.rl *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<nav class="rl" aria-label="Pages" style="width: 56px; height: 800px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 0; font-family: 'Figtree', system-ui, sans-serif; background: #efeff2">
+<a class="{{c.chats}}" href="Main.dc.html" aria-label="Chats"><svg class="face" width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"><path d="M23 6.5c11-1 19.5 6 19.5 16.5 0 11-8 19.5-19.5 18.5C12 40.5 5.5 33 6.5 23 7.5 13 13.5 7.5 23 6.5z" fill="{{chatsFill}}"></path><rect x="15.5" y="18" width="5" height="11" rx="2.5" fill="#fff" transform="rotate(-14 18 23)"></rect><rect x="27.5" y="18" width="5" height="11" rx="2.5" fill="#fff" transform="rotate(14 30 23)"></rect></svg><span style="position: absolute; top: 2px; right: 1px; min-width: 15px; height: 15px; border-radius: 999px; background: linear-gradient(135deg,#5b9dff,#3a86ff 50%,#2fb4f0); color: #fff; font-size: 10px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px #efeff2">2</span><span class="tip">Chats</span></a>
+<a class="{{c.automations}}" href="Automations.dc.html" aria-label="Automations"><svg class="i" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="13" rx="3"></rect><path d="M3 8h14M7 2.5v3M13 2.5v3"></path><circle cx="10" cy="12.5" r="1.6" fill="currentColor" stroke="none"></circle></svg><span class="tip">Automations</span></a>
+<a class="{{c.recordings}}" href="Recordings.dc.html" aria-label="Recordings"><svg class="i" viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="11" height="11" rx="3"></rect><path d="M13.5 8.5l4-2.5v8l-4-2.5"></path><circle cx="8" cy="10" r="1.8" fill="#e24b4a" stroke="none"></circle></svg><span class="tip">Recordings</span></a>
+<button class="rb" aria-label="Apps"><svg class="i" viewBox="0 0 20 20"><rect x="3" y="3" width="5.5" height="5.5" rx="1.6"></rect><rect x="11.5" y="3" width="5.5" height="5.5" rx="1.6"></rect><rect x="3" y="11.5" width="5.5" height="5.5" rx="1.6"></rect><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.6"></rect></svg><span class="tip">Apps</span></button>
+<a class="{{c.library}}" href="Library.dc.html" aria-label="Library"><svg class="i" viewBox="0 0 20 20"><path d="M4 3.5v13M7.5 3.5v13M11 4l3.6 12.3M2.5 16.5h15"></path></svg><span class="tip">Library</span></a>
+<div style="width: 22px; height: 1px; background: rgba(20,20,24,.1); margin: 6px 0"></div>
+<button class="rb" aria-label="Marketing (pinned)"><span style="width: 24px; height: 24px; border-radius: 7px; background: #ec4899; display: grid; place-items: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.35)"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8v4l9 4V4zM12.5 7.5a3 3 0 0 1 0 5"></path></svg></span><span class="tip">Marketing</span></button>
+<button class="rb" aria-label="Clients (pinned)"><span style="width: 24px; height: 24px; border-radius: 7px; background: #14a37f; display: grid; place-items: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.35); color: #fff; font-size: 11px; font-weight: 600">CL</span><span class="tip">Clients</span></button>
+<button class="rb" aria-label="More"><svg class="i" viewBox="0 0 20 20"><path d="M5 10h.01M10 10h.01M15 10h.01" stroke-width="2.4"></path></svg><span class="tip">More</span></button>
+<div style="flex: 1"></div>
+<a class="{{c.marketplace}}" href="Marketplace.dc.html" aria-label="Marketplace"><svg class="i" viewBox="0 0 20 20"><path d="M3.5 7.5l1.2-4h10.6l1.2 4M3.5 7.5h13M3.5 7.5a2.2 2.2 0 0 0 4.3 0 2.2 2.2 0 0 0 4.4 0 2.2 2.2 0 0 0 4.3 0M4.5 10v6.5h11V10M8.5 16.5v-3.5h3v3.5"></path></svg><span class="tip">Marketplace</span></a>
+<button class="rb" aria-label="Credits: 1,240" style="height: auto; width: 46px; padding: 6px 0; display: flex; flex-direction: column; align-items: center; gap: 3px"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8.5" fill="none" stroke="#e3e5e8" stroke-width="2.4"></circle><circle cx="11" cy="11" r="8.5" fill="none" stroke="#2f7cf6" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="53.4" stroke-dashoffset="17" transform="rotate(-90 11 11)"></circle></svg><span style="font-size: 10.5px; font-weight: 600; color: #1a5fd0">1,240</span><span class="tip">Credits left this month</span></button>
+<button class="rb" aria-label="Help"><svg class="i" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"></circle><path d="M7.8 7.8a2.3 2.3 0 0 1 4.4.9c0 1.6-2.2 1.9-2.2 3.3M10 14.5h.01"></path></svg><span class="tip">Help</span></button>
+<a class="{{c.settings}}" href="Settings.dc.html" aria-label="Settings"><svg class="i" viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"></circle><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"></path></svg><span class="tip">Settings</span></a>
+<div style="width: 22px; height: 1px; background: rgba(20,20,24,.1); margin: 4px 0"></div>
+<button class="rb" aria-label="Your account"><span style="width: 28px; height: 28px; border-radius: 50%; background: #dfe7f5; color: #1a5fd0; font-size: 12px; font-weight: 600; display: grid; place-items: center">DI</span><span class="tip">Your account</span></button>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["chats","automations","recordings","library","marketplace","settings"],"default":"chats"},"$preview":{"width":56,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'chats';
+    const c = {};
+    ['chats', 'automations', 'recordings', 'library', 'marketplace', 'settings'].forEach((k) => { c[k] = k === a ? 'rb on' : 'rb'; });
+    return { c, chatsFill: a === 'chats' ? '#ff6347' : '#1f1f1f' };
+  }
+}
+</script>
+</body>
+</html>
