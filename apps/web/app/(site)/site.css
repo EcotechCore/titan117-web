@@ -1026,6 +1026,52 @@ a.cap:hover { background: var(--tile); }
   .footer-bottom { padding: 20px 16px; flex-direction: column; }
 }
 
+/* ---------- feel: press, depth and icons that answer the pointer (decisions §84) ----------
+   Our own spring and keyframes (OpenBot's code is ideas only). No sound on the website, ever.
+   The reduced-motion rule below turns the movement off and keeps the depth. */
+:root {
+  --press: cubic-bezier(.23, 1, .32, 1);
+  --spring: linear(0, .106, .357, .657, .932, 1.134, 1.247, 1.275, 1.239, 1.167, 1.085, 1.011, .958, .93, .925, .936, .957, .979, .999, 1.013, 1.02, 1.021, 1.017, 1.011, 1.005, 1, .996, .994, 1);
+  --edge-light: rgba(255, 255, 255, .55);
+}
+[data-theme="dark"] { --edge-light: rgba(255, 255, 255, .12); }
+.btn { transition: transform .12s var(--press), background .2s, border-color .2s, box-shadow .2s var(--press); }
+.btn:active { transform: scale(.97); }
+/* Light from above on the main actions: a light line inside the top edge and a soft shadow under them. */
+.btn-dark, .btn-download {
+  box-shadow: inset 0 1px 0 var(--edge-light), 0 10px 30px -18px rgba(0, 0, 0, .35), 0 2px 4px -2px rgba(0, 0, 0, .08);
+}
+.btn-dark:hover, .btn-download:hover {
+  box-shadow: inset 0 1px 0 var(--edge-light), 0 14px 36px -16px rgba(0, 0, 0, .42), 0 3px 6px -3px rgba(0, 0, 0, .1);
+}
+.btn-dark:active, .btn-download:active { transform: translateY(0) scale(.97); }
+/* Dropdowns float over the page: glass, still reading at 4.5:1 (the fill stays 90% of the page colour). */
+.dropdown {
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+@keyframes feel-pop { from { transform: scale(.8) translateY(1px); } }
+@keyframes feel-nudge { from { transform: translateX(calc(var(--feel-dir, -1) * 4px)); } }
+@keyframes feel-lift { from { transform: translateY(calc(var(--feel-dir, 1) * 5px)); } }
+@keyframes feel-wiggle { from { transform: rotate(-20deg); } }
+@keyframes feel-turn { from { transform: rotate(-200deg); } }
+/* Each icon's movement comes from its sprite name; any other icon pops. */
+.icon { --feel-m: feel-pop; }
+.icon:has(use[href="#i-arrow"], use[href="#i-right"], use[href="#i-play"]) { --feel-m: feel-nudge; }
+.icon:has(use[href="#i-left"]) { --feel-m: feel-nudge; --feel-dir: 1; }
+.icon:has(use[href="#i-arrow-up"]) { --feel-m: feel-lift; }
+.icon:has(use[href="#i-down"], use[href="#i-download"]) { --feel-m: feel-lift; --feel-dir: -1; }
+.icon:has(use[href="#i-search"]) { --feel-m: feel-wiggle; }
+.icon:has(use[href="#i-x"], use[href="#i-time"]) { --feel-m: feel-turn; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.btn, button, .dd-item):hover:not(:disabled, [aria-busy="true"]) .icon {
+    transform-box: fill-box; transform-origin: center;
+    animation: var(--feel-m, none) .55s var(--spring);
+  }
+  .nav-trigger:hover .icon { animation: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .rv, .step, .ind-flow div { opacity: 1; transform: none; }
