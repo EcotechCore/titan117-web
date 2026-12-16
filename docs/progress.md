@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 16 Dec 2026 · Layout v3: Recordings' owner items (decisions §86.7)
+
+Docs only, for the desktop's fourth layout v3 piece (branch `claude/layout-v3-recordings-d12672` there): Recordings as its own screen. Decisions §86.7 gains one item: the marks per step come from each replay's outcome kept on the laptop (`recording_runs`, the last 20 per recording for 90 days), not pictures, and saved logins live beside the recordings. The owner checklist's layout v3 section gains five items (try Recordings, no pictures in the replay, what differs from the mockup, saved logins moved, the recorder change), and "interim homes" no longer lists Recordings. Copied to the desktop repo; `titan117-pop` gets its copy with its next docs sync.
+
 ### 16 Dec 2026 · Layout v3: the Automations calendar's owner items and run history (decisions §86.6)
 
 Docs only, for the desktop's third layout v3 piece (branch `layout-v3-automations` there). Decisions §86.6 gains one line: past runs on the calendar come from a history the engine keeps on the laptop for 90 days (to be confirmed). The owner checklist's layout v3 section gains four items: try the calendar, the 90 days, what differs from the mockup, and Remove not asking. Copied to the desktop repo; `titan117-pop` gets its copy with its next docs sync.
