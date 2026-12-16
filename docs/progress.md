@@ -32,6 +32,18 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 16 Dec 2026 · Feel: hover motion, depth and sound (decisions §84, proposal)
+
+The owner asked how OpenBot (openbot.run) makes its interface feel premium, and whether we could add sound. What it does:
+- buttons shrink a little when pressed
+- icons move once, with a CSS spring, when their button is hovered
+- glass buttons with a light line on the top edge and a soft shadow under them
+- 3D avatars that are pre-rendered pictures
+- the real app with made-up data in the site's hero
+- sound made in code with Web Audio (off by default), and Mac trackpad haptics
+
+Its code is PolyForm Noncommercial, so we take ideas only. Here: decisions §84 (to be confirmed), proposed notes in the app's and the site's design docs, an owner checklist section, and a before-and-after mockup with the sounds (`mockups/feel/`, published as a private page). The owner approved the mockup as it is the same day. No code changes. Copied to the desktop and pop repos with the commit.
+
 ### 16 Dec 2026 · An agent from a sentence (decisions §83)
 
 The owner asked for an agent from a sentence (track E). The desktop builds it: one box on the Agents screen, Titan drafts, Save uses the existing card, and the draft stores skill names only. Here: decisions §83 and the owner checklist, copied to the desktop and pop repos. No web code changes and no new Convex table (the draft stays on the laptop). Merge before the team desk, because both eventually change `team.ts`.
