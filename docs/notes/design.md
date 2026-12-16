@@ -179,7 +179,7 @@ Its own rounded white sheet. Tabs for each artifact and file the task made, then
 
 Easing `cubic-bezier(.2, .7, .2, 1)` unless said. `prefers-reduced-motion`: no animation or transition, the eyes hold still, state still shows by colour and label.
 
-**Proposed: feel (decisions §84, to be confirmed).**
+**Feel (decisions §84; mockup approved and built 16 Dec 2026).**
 
 | What | How |
 |---|---|

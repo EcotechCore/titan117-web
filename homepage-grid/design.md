@@ -134,7 +134,7 @@ A light desktop app, after Cursor, Antigravity and Claude's desktop app:
 
 Easing `cubic-bezier(.2, .7, .2, 1)`. `prefers-reduced-motion` turns animations and transitions off, shows everything, and keeps the eyes still.
 
-**Proposed: feel (decisions §84, to be confirmed).** The site takes the same touches as the app:
+**Feel (decisions §84; mockup approved and built 16 Dec 2026).** The site takes the same touches as the app:
 - **Press:** buttons shrink to 97% while held (120 ms).
 - **Icons on hover:** the icon in a hovered button or link moves once, mouse or trackpad only.
 - **Depth:** the download and primary buttons get a light line inside the top edge and a soft shadow under them, and lift a little on hover. The header and dropdowns may use glass (a blurred, slightly see-through fill) as long as the text still reads at 4.5:1.

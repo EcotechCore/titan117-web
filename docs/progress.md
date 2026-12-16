@@ -32,6 +32,13 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 16 Dec 2026 · Feel built on the website (decisions §84)
+
+The owner approved the mockup, and both the website and the desktop app are built from it.
+- **What changed on the site (`site.css`):** every button presses. The main buttons and Download get a light top edge and a soft shadow. Dropdowns are glass. Icons move once on hover, chosen by their sprite name. No sound.
+- **Seen working on the dev server:** the Download icon lifting, the depth, and the dropdown blur.
+- **Docs:** §84.11 records the build. The checklist asks the owner to listen to the sounds in the app.
+
 ### 16 Dec 2026 · Feel: hover motion, depth and sound (decisions §84, proposal)
 
 The owner asked how OpenBot (openbot.run) makes its interface feel premium, and whether we could add sound. What it does:

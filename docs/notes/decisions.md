@@ -1326,6 +1326,13 @@ Asked for by the owner on 16 Dec 2026, after looking at OpenBot's website and th
 8. **Reduced motion.** With `prefers-reduced-motion` there are no icon movements, no press shrink and no lift; the depth stays, still. Sound follows its own settings.
 9. **Website demo (later, separate).** OpenBot's hero shows its real app, fed made-up data, in a sandboxed iframe inside a window frame. A placeholder crossfades out, with a blur, once the app is ready. We could do the same with the desktop's screens built for the web: a fixed demo team, no engine, no network and no user data. Phones would get a still picture. This needs the renderer to build without Electron, so check that first. It is not part of this decision's first build.
 10. **How we know it's right.** A mockup page with each control before and after, which the owner tries on Windows: [the mockup](https://claude.ai/artifact/49hNiim4eDPHBUYcvrCyLq) (private to the owner; source in `mockups/feel/` of the web repo). It has the sounds, a Soft or Click style, slow motion and a reduced-motion preview. **The owner approved the mockup as it is on 16 Dec 2026**; the build follows it. Movement animates only `transform` and `opacity`, so nothing reflows. With sound off, no audio context is created. Text contrast is unchanged.
+11. **Built 16 Dec 2026.**
+    - **Desktop:** `assets/feel.css` holds the press, the depth (gradient buttons, Send, the message box, menus and Ctrl K) and the icon movements. Each icon names its movement in `ui.tsx`. `sound.ts` makes the sounds, with one click listener for the window: a control can name its own sound with `data-sound`, and `data-sound="none"` keeps it quiet. The "done" and "needs you" sounds come from the engine's events, only for a change seen while the app runs. `SoundRow.tsx` is Settings → Sound.
+    - **Where the settings live:** in the window's `localStorage`, because they are this laptop's look and feel, not data. They are read defensively.
+    - **Website:** `site.css` gives the main buttons and Download the depth, presses every button, puts glass on the dropdowns, and moves each icon by its sprite name (`#i-arrow` nudges, `#i-download` lifts).
+    - **Tests and checks:** `test/sound.test.ts` covers the defaults, hand-edited settings, and which events make a sound.
+      - **Seen working:** on the website, the Download icon lifting on hover, the depth and the glass. In the running desktop app, Settings → Sound, the message box and the + menu.
+      - **Not heard:** no sound was heard by a person yet.
 
 ## 82. A browser profile per agent
 
