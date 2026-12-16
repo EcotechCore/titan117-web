@@ -6,7 +6,8 @@
  *
  * OpenRouter facts used here (checked 3 Dec 2026): `GET /api/v1/models` gives
  * prices in dollars per token as strings, with `overrides` for long prompts
- * and times of day; `provider.max_price` takes dollars per million tokens and
+ * and times of day, `pricing.image` in dollars per input image and
+ * `architecture.input_modalities` (checked 15 Dec 2026); `provider.max_price` takes dollars per million tokens and
  * keeps the call off dearer providers; `GET /api/v1/images/models/{id}/endpoints`
  * and `GET /api/v1/videos/models` (`pricing_skus`) list image and video prices.
  */
@@ -39,8 +40,10 @@ export interface ChatModel {
     request?: string;
     web_search?: string;
     input_cache_write?: string;
+    image?: string;
     overrides?: Override[];
   };
+  architecture?: { input_modalities?: string[] };
   top_provider?: { max_completion_tokens?: number | null };
 }
 
@@ -85,17 +88,51 @@ function count(value: unknown, fallback: number, max: number) {
   return Math.max(1, Math.min(max, n));
 }
 
-/** Only text may be sent: an image's or file's tokens can't be counted from its bytes. */
-function textOnly(messages: unknown): boolean {
-  if (!Array.isArray(messages) || messages.length === 0) return false;
-  return messages.every((m) => {
-    if (!m || typeof m !== "object") return false;
+/**
+ * Pictures in a call (decisions §80): crops of the user's screen, sent by the
+ * desktop at 2000 pixels at most on the longest side. Each is counted at this
+ * many input tokens, more than any provider charges for that size (Anthropic
+ * 4,784 at most, OpenAI's and Google's tiles fewer), plus the model's own
+ * price per picture.
+ */
+export const IMAGE_TOKENS = 6_000;
+export const MAX_IMAGES = 4;
+const PICTURE = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+function isPicture(part: unknown): boolean {
+  if (!part || typeof part !== "object") return false;
+  const { type, image_url } = part as { type?: unknown; image_url?: { url?: unknown } };
+  return type === "image_url" && typeof image_url?.url === "string" && PICTURE.test(image_url.url);
+}
+
+/**
+ * How many pictures the messages hold, or null when they hold anything else
+ * than text and the user's pictures: a file's or a linked image's tokens
+ * can't be counted from what we see.
+ */
+function pictures(messages: unknown): number | null {
+  if (!Array.isArray(messages) || messages.length === 0) return null;
+  let count = 0;
+  for (const m of messages) {
+    if (!m || typeof m !== "object") return null;
+    const { role, content } = m as { role?: unknown; content?: unknown };
+    if (content === undefined || content === null || typeof content === "string") continue;
+    if (!Array.isArray(content)) return null;
+    for (const p of content) {
+      if (p && typeof p === "object" && (p as { type?: unknown }).type === "text") continue;
+      if (role !== "user" || !isPicture(p)) return null;
+      count++;
+    }
+  }
+  return count;
+}
+
+/** The messages with each picture's bytes left out, for counting the text's tokens. */
+function withoutPictures(messages: unknown[]): unknown[] {
+  return messages.map((m) => {
     const { content } = m as { content?: unknown };
-    if (content === undefined || content === null || typeof content === "string") return true;
-    return (
-      Array.isArray(content) &&
-      content.every((p) => p && typeof p === "object" && (p as { type?: unknown }).type === "text")
-    );
+    if (!Array.isArray(content)) return m;
+    return { ...(m as object), content: content.map((p) => (isPicture(p) ? { type: "image_url" } : p)) };
   });
 }
 
@@ -130,12 +167,18 @@ function boundTools(tools: unknown): { tools: Body[]; searches: number } {
  */
 export function quoteChat(body: Body, model: ChatModel | undefined): { quote: Quote; send(maxOutput: number): Body } {
   if (!model) throw new QuoteError("That model isn't available through credits.");
-  if (!textOnly(body.messages)) throw new QuoteError("Only text can be sent to cloud models through credits.");
+  const images = pictures(body.messages);
+  if (images === null) throw new QuoteError("Only text and pictures of your screen can be sent to cloud models through credits.");
+  if (images > MAX_IMAGES) throw new QuoteError(`At most ${MAX_IMAGES} pictures can be sent in one step.`);
+  if (images > 0 && !model.architecture?.input_modalities?.includes("image"))
+    throw new QuoteError("That model can't see pictures. Choose one that can, or remove the picture.");
   const { tools, searches } = boundTools(body.tools);
 
   // A token is about four bytes of text; two allows for code and other languages.
-  const sent = Buffer.byteLength(JSON.stringify([body.messages, tools, body.response_format ?? null]), "utf8");
-  const promptTokens = Math.ceil(sent / 2) + 50;
+  const text = withoutPictures(body.messages as unknown[]);
+  const sent = Buffer.byteLength(JSON.stringify([text, tools, body.response_format ?? null]), "utf8");
+  const textTokens = Math.ceil(sent / 2) + 50;
+  const promptTokens = textTokens + images * IMAGE_TOKENS;
   const selfSearch = model.id.startsWith("perplexity/");
   // With searches the prompt goes in again after each one, with its results.
   const inputTokens = promptTokens * (searches + 1) + SEARCH_TOKENS * (searches + (searches * (searches - 1)) / 2) + (selfSearch ? SEARCH_TOKENS : 0);
@@ -160,7 +203,9 @@ export function quoteChat(body: Body, model: ChatModel | undefined): { quote: Qu
   );
   const maxOutput = count(asked, limit, limit);
   const searchUsd = Math.max(SEARCH_USD, price(p.web_search)) * (searches + (selfSearch ? 1 : 0));
-  const fixedUsd = inputTokens * input + price(p.request) * (searches + 1) + searchUsd;
+  // The pictures go in again after each search, like the rest of the prompt.
+  const imageUsd = images * Math.max(0, price(p.image)) * (searches + 1);
+  const fixedUsd = inputTokens * input + price(p.request) * (searches + 1) + searchUsd + imageUsd;
 
   return {
     quote: {
@@ -169,7 +214,8 @@ export function quoteChat(body: Body, model: ChatModel | undefined): { quote: Qu
       maxOutput,
       minOutput: Math.min(MIN_OUTPUT, maxOutput),
       // Half the bytes is a cautious count; half of that again is close to what was really sent.
-      sureUsd: (promptTokens / 2) * price(p.prompt),
+      // Pictures aren't in it: a small crop costs far fewer tokens than its allowance.
+      sureUsd: (textTokens / 2) * price(p.prompt),
     },
     send: (tokens) => ({
       ...pick(body, CHAT_FIELDS),

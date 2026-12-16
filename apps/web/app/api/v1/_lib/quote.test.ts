@@ -1,7 +1,7 @@
 // What a call may cost at most is known before it starts (decisions §71).
 import { describe, expect, it } from "vitest";
 
-import { quoteChat, QuoteError, quoteImage, quoteVideo, type ChatModel } from "./quote";
+import { IMAGE_TOKENS, quoteChat, QuoteError, quoteImage, quoteVideo, type ChatModel } from "./quote";
 
 const opus: ChatModel = {
   id: "anthropic/claude-opus-5.5",
@@ -77,6 +77,37 @@ describe("chat", () => {
     expect(() => quoteChat(body({ messages: image }), opus)).toThrow(QuoteError);
     expect(() => quoteChat(body({ messages: "hi" }), opus)).toThrow(QuoteError);
     expect(() => quoteChat(body({ tools: [{ type: "openrouter:subagent" }] }), opus)).toThrow(QuoteError);
+  });
+});
+
+describe("pictures of the screen (decisions §80)", () => {
+  const seeing: ChatModel = { ...opus, pricing: { ...opus.pricing, image: "0.001" }, architecture: { input_modalities: ["text", "image"] } };
+  const picture = (data = "A".repeat(1_000_000)) => ({ type: "image_url", image_url: { url: `data:image/png;base64,${data}` } });
+  const withPictures = (n: number, data?: string) => [
+    { role: "user", content: [{ type: "text", text: "What is this?" }, ...Array.from({ length: n }, () => picture(data))] },
+  ];
+
+  it("counts each picture at its allowance and price, not by its bytes", () => {
+    const one = quoteChat(body({ messages: withPictures(1) }), seeing).quote;
+    const plain = quoteChat(body({ messages: [{ role: "user", content: "What is this?" }] }), seeing).quote;
+    // A megabyte of base64 would be 500,000 tokens by bytes; it's counted at the allowance instead
+    // (the few tokens more are the parts' own JSON).
+    expect(one.fixedUsd - plain.fixedUsd).toBeCloseTo(IMAGE_TOKENS * 0.000005 + 0.001, 3);
+    // What a call is sure to cost leaves the pictures out: it is the text's alone.
+    expect(one.sureUsd).toBeLessThan(plain.sureUsd * 2);
+    // The picture is passed on unchanged.
+    expect(quoteChat(body({ messages: withPictures(1, "AAAA") }), seeing).send(10).messages).toEqual(withPictures(1, "AAAA"));
+  });
+
+  it("refuses a model that can't see, too many pictures, linked images and pictures from the model", () => {
+    expect(() => quoteChat(body({ messages: withPictures(1) }), opus)).toThrow(/can't see pictures/);
+    expect(() => quoteChat(body({ messages: withPictures(5, "AAAA") }), seeing)).toThrow(/At most 4/);
+    const linked = [{ role: "user", content: [{ type: "image_url", image_url: { url: "https://example.com/a.png" } }] }];
+    expect(() => quoteChat(body({ messages: linked }), seeing)).toThrow(QuoteError);
+    const svg = [{ role: "user", content: [{ type: "image_url", image_url: { url: "data:image/svg+xml;base64,AAAA" } }] }];
+    expect(() => quoteChat(body({ messages: svg }), seeing)).toThrow(QuoteError);
+    const fromAssistant = [{ role: "assistant", content: [picture("AAAA")] }];
+    expect(() => quoteChat(body({ messages: fromAssistant }), seeing)).toThrow(QuoteError);
   });
 });
 
