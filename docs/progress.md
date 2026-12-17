@@ -41,7 +41,7 @@ Each entry: date, phase, what was done, and anything left open. One entry per pi
   - the bar, Esc twice and the pause when the user takes over;
   - screenshots sent to Claude, OpenRouter and local models.
 - **Left open:** the helper hasn't run on the owner's laptop (Smart App Control blocks unsigned programs; GitHub's Windows build checks it). The Settings page, remote start, the $1 cap, Claude's toolset, desktop recordings and the VM are still to build.
-- **Owner checklist:** seeing the helper run once the app is signed. Decided the same day: the user's own input pauses it, with a box offering Continue and Stop, and Esc twice stops it (§89.5); the box is still to build.
+- **Owner checklist:** seeing the helper run once the app is signed. Decided the same day: the user's own input pauses it, with a box offering Continue and Stop, and Esc twice stops it (§89.5). The paused bar was built the same day, and the real helper passed its 16 checks in GitHub's Windows build after a start-up fix.
 
 ### 17 Dec 2026 · Phase 13: computer use and desktop recordings planned (decisions §89)
 
