@@ -120,6 +120,50 @@ describe("the marketplace index (decisions §66.3)", () => {
   });
 });
 
+describe("the item's page (decisions §86.15)", () => {
+  const page = {
+    category: "money",
+    reads: ["Receipts in a folder you choose"],
+    gives: ["A monthly spreadsheet", "x".repeat(200)],
+    never: ["Pays or moves money"],
+    worksWith: ["Stripe or PayPal (optional)"],
+  };
+  const skills = ["skills/receipt-sorting.md", "skills/monthly-close.md"];
+
+  it("keeps the page's lines and the names of the skills it comes with, and nothing else of the manifest", async () => {
+    const t = setup();
+    fakeGitHub([
+      { full_name: "acme/bookkeeper", stars: 3, file: manifest("bookkeeper", { page, skills }) },
+      { full_name: "acme/plain", file: manifest("plain") },
+    ]);
+    await t.action(internal.market.refresh, {});
+    const [book, plain] = await t.query(api.market.list, {});
+    expect(book.page).toEqual({ ...page, gives: ["A monthly spreadsheet", "x".repeat(120)] });
+    expect(book.comesWith).toEqual(["Receipt sorting", "Monthly close"]);
+    // An item without a page is as before.
+    expect(plain).toMatchObject({ name: "plain", page: null, comesWith: [] });
+    expect(Object.keys(book)).not.toContain("skills");
+    expect((await t.query(api.market.get, { fullName: "acme/bookkeeper" }))?.page?.category).toBe("money");
+  });
+
+  it("refuses a manifest whose page breaks the limits, and drops the page when a new commit drops it", async () => {
+    const t = setup();
+    fakeGitHub([
+      { full_name: "acme/bookkeeper", file: manifest("bookkeeper", { page, skills }) },
+      { full_name: "acme/too-long", file: manifest("too-long", { page: { ...page, reads: new Array(7).fill("line") } }) },
+      { full_name: "acme/odd", file: manifest("odd", { page: { ...page, category: "crypto" } }) },
+    ]);
+    await t.action(internal.market.refresh, {});
+    expect((await t.query(api.market.list, {})).map((i) => i.name)).toEqual(["bookkeeper"]);
+    fakeGitHub([{ full_name: "acme/bookkeeper", file: manifest("bookkeeper"), sha: SHA2, pushed: "2026-11-25T10:00:00Z" }]);
+    await t.action(internal.market.refresh, {});
+    const [item] = await t.query(api.market.list, {});
+    expect(item).toMatchObject({ commit: SHA2, page: null, comesWith: [] });
+    const [row] = await t.run((ctx) => ctx.db.query("marketItems").collect());
+    expect("page" in row).toBe(false);
+  });
+});
+
 describe("verified, reports and takedown (decisions §66.11)", () => {
   async function listed(t: T) {
     fakeGitHub([{ full_name: "acme/clerk", file: manifest("clerk") }]);
