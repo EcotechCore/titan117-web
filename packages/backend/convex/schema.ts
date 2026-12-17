@@ -2,6 +2,26 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 /**
+ * What an agent's or a skill's page says (decisions §86.15), as the shared
+ * parser cleaned it from titan.json: a category and short lines of plain text.
+ */
+export const marketPage = v.object({
+  category: v.union(
+    v.literal("money"),
+    v.literal("customers"),
+    v.literal("sales"),
+    v.literal("people"),
+    v.literal("operations"),
+    v.literal("growth"),
+    v.null(),
+  ),
+  reads: v.array(v.string()),
+  gives: v.array(v.string()),
+  never: v.array(v.string()),
+  worksWith: v.array(v.string()),
+});
+
+/**
  * Every table here needs a row in the data table in docs/notes/decisions.md §11,
  * naming its item on the §32 list. checks/guardrails.test.ts fails when one is missing.
  */
@@ -555,6 +575,9 @@ export default defineSchema({
     installs: v.optional(v.number()),
     ratingSum: v.optional(v.number()),
     ratingCount: v.optional(v.number()),
+    // The manifest's page (decisions §86.15), and the names of the skill files it comes with.
+    page: v.optional(marketPage),
+    comesWith: v.optional(v.array(v.string())),
   })
     .index("by_fullName", ["fullName"])
     .index("by_stars", ["stars"]),

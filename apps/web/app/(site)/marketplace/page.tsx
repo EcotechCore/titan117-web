@@ -32,6 +32,56 @@ const TYPE_NAMES: Record<string, string> = {
   workflow: "Workflows",
 };
 
+/** The page's sections (decisions §86.15), in the order the desktop app shows them. */
+function PageDetails({
+  type,
+  page,
+  comesWith,
+}: {
+  type: string;
+  page: { reads: string[]; gives: string[]; never: string[]; worksWith: string[] } | null;
+  comesWith: string[];
+}) {
+  const sections = [
+    { title: "What it reads", lines: page?.reads ?? [] },
+    { title: type === "skill" ? "What it's for" : "What you get", lines: page?.gives ?? [] },
+    { title: "Never without your yes", lines: page?.never ?? [] },
+    { title: "Comes with", lines: type === "agent" ? comesWith : [] },
+  ].filter((s) => s.lines.length > 0);
+  const worksWith = page?.worksWith ?? [];
+  if (sections.length === 0 && worksWith.length === 0) return null;
+  return (
+    <details className="market-page">
+      <summary>What it does</summary>
+      {sections.map((s) => (
+        <div key={s.title} className="market-page-part">
+          <h4>{s.title}</h4>
+          <ul>
+            {s.lines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {worksWith.length > 0 ? (
+        <div className="market-page-part">
+          <h4>Works with</h4>
+          <p>{worksWith.join(" · ")}</p>
+        </div>
+      ) : null}
+    </details>
+  );
+}
+
+const CATEGORY_NAMES: Record<string, string> = {
+  money: "Money",
+  customers: "Customers",
+  sales: "Sales",
+  people: "People",
+  operations: "Operations",
+  growth: "Growth",
+};
+
 const LICENCE_OK = /^(MIT|Apache-2\.0|BSD-[23]-Clause|ISC|0BSD|Unlicense)$/i;
 
 /** What the user pastes on the desktop app's Add-ons screen: the repository at the listed commit. */
@@ -60,10 +110,12 @@ async function Listing({ q, type }: { q: string; type: string | null }) {
         <article key={item.fullName} className="lesson-card market-card">
           <span className="eyebrow">
             {TYPE_NAMES[item.type] ?? item.type}
+            {item.page?.category ? ` · ${CATEGORY_NAMES[item.page.category]}` : ""}
             {item.verified ? " · Verified" : ""}
           </span>
           <h3>{item.title}</h3>
           <p>{item.description}</p>
+          <PageDetails type={item.type} page={item.page} comesWith={item.comesWith} />
           <p className="market-meta">
             <a href={`https://github.com/${item.owner}/${item.repo}`} rel="noopener noreferrer" target="_blank">
               {item.owner}/{item.repo}

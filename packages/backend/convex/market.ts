@@ -9,7 +9,7 @@
  * Without a token GitHub allows 10 searches a minute and 60 other calls an
  * hour per address, so one run reads at most READS_PER_RUN repositories.
  */
-import { ADDON_TOPIC, ADDON_TYPES, parseAddonManifest } from "@titan117/shared";
+import { ADDON_TOPIC, ADDON_TYPES, addonSkillNames, parseAddonManifest } from "@titan117/shared";
 import { v } from "convex/values";
 
 import { internal } from "./_generated/api";
@@ -18,6 +18,7 @@ import type { MutationCtx } from "./_generated/server";
 import { internalAction, internalMutation, internalQuery } from "./_generated/server";
 import { deviceByTokenHash } from "./devices";
 import { adminMutation, adminQuery, fail, proxyServerMutation, publicQuery, userMutation } from "./lib/functions";
+import { marketPage } from "./schema";
 
 const GITHUB = "https://api.github.com";
 /** Two calls each (the commit and titan.json); stays well under 60 an hour. */
@@ -59,6 +60,9 @@ function publicView(item: Doc<"marketItems">) {
     installs: item.installs ?? 0,
     rating: item.ratingCount ? Math.round(((item.ratingSum ?? 0) / item.ratingCount) * 10) / 10 : null,
     ratings: item.ratingCount ?? 0,
+    // The item's page (decisions §86.15): its author's lines, and the skills it comes with.
+    page: item.page ?? null,
+    comesWith: item.comesWith ?? [],
   };
 }
 
@@ -377,6 +381,8 @@ export const upsert = internalMutation({
     defaultBranch: v.string(),
     commit: v.string(),
     pushedAt: v.number(),
+    page: v.optional(marketPage),
+    comesWith: v.optional(v.array(v.string())),
   },
   handler: async (ctx, row) => {
     const existing = await byFullName(ctx, row.fullName);
@@ -389,6 +395,9 @@ export const upsert = internalMutation({
     const stillVerified = existing.verifiedCommit === row.commit;
     await ctx.db.patch(existing._id, {
       ...row,
+      // A manifest that dropped its page or its skills loses them here too.
+      page: row.page,
+      comesWith: row.comesWith,
       readAt: now,
       verifiedAt: stillVerified ? existing.verifiedAt : undefined,
       verifiedCommit: stillVerified ? existing.verifiedCommit : undefined,
@@ -454,6 +463,7 @@ async function readRepo(repo: SearchRepo) {
   const parsed = parseAddonManifest(raw);
   if (!parsed.ok) return { fullName, error: parsed.error, missing: true } as const;
   const m = parsed.manifest;
+  const comesWith = addonSkillNames(m.skills);
   return {
     fullName,
     row: {
@@ -470,6 +480,8 @@ async function readRepo(repo: SearchRepo) {
       defaultBranch: repo.default_branch,
       commit,
       pushedAt: Date.parse(repo.pushed_at) || 0,
+      ...(m.page ? { page: m.page } : {}),
+      ...(comesWith.length ? { comesWith } : {}),
     },
   } as const;
 }
