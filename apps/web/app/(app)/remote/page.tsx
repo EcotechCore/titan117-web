@@ -560,7 +560,8 @@ export default function Remote() {
               <h2 className="text-lg font-medium">Needs you</h2>
               {state.approvals.map((a) => (
                 <div key={a.id} className="flex flex-col gap-3 rounded-xl border border-accent p-4">
-                  <p>{a.summary}</p>
+                  {/* A computer-use plan (decisions §89.6) lists what it will do and its apps on lines of their own. */}
+                  <p className="whitespace-pre-line break-words">{a.summary}</p>
                   {a.laptopOnly && a.secondFactor ? (
                     <div className="flex flex-wrap gap-2">
                       <button

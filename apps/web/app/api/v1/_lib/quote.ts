@@ -90,7 +90,8 @@ function count(value: unknown, fallback: number, max: number) {
 
 /**
  * Pictures in a call (decisions §80): crops of the user's screen, sent by the
- * desktop at 2000 pixels at most on the longest side. Each is counted at this
+ * desktop at 2000 pixels at most on the longest side, and computer use's
+ * screenshots (decisions §89.8) at about 1,370. Each is counted at this
  * many input tokens, more than any provider charges for that size (Anthropic
  * 4,784 at most, OpenAI's and Google's tiles fewer), plus the model's own
  * price per picture.
