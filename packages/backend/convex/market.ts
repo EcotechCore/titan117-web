@@ -87,6 +87,30 @@ export const list = publicQuery({
   },
 });
 
+/**
+ * Our own shelf (decisions §86.9): only items in our own GitHub organisations
+ * that staff verified at their current commit, never taken down. The desktop
+ * app's marketplace shows these at launch; community items come later.
+ */
+export const ours = publicQuery({
+  args: { owners: v.array(v.string()) },
+  handler: async (ctx, { owners }) => {
+    const wanted = new Set(
+      owners
+        .slice(0, 5)
+        .map((o) => o.toLowerCase())
+        .filter((o) => /^[a-z0-9-]{1,39}$/.test(o)),
+    );
+    if (wanted.size === 0) return [];
+    const items = await ctx.db.query("marketItems").withIndex("by_stars").order("desc").take(2000);
+    return items
+      .filter((i) => i.takenDownAt === undefined && i.verifiedAt !== undefined && i.verifiedCommit === i.commit)
+      .filter((i) => wanted.has(i.owner.toLowerCase()))
+      .slice(0, 200)
+      .map(publicView);
+  },
+});
+
 /** One listing, or null when it isn't listed (or was taken down). */
 export const get = publicQuery({
   args: { fullName: v.string() },
