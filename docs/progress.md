@@ -32,6 +32,21 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 17 Dec 2026 · Phase 13: the rest of computer use as built, and the owner's answers (decisions §89, docs)
+
+- **§89 "As built: the rest"** records desktop #112 and web #107, built on Fable:
+  - Settings → Computer use, with levels by the program's signer;
+  - the $1 limit per task (settable $0.10–$50), 150 steps and 45 minutes, and each screenshot counted as 6,000 tokens in the quote;
+  - Claude's `computer_toolset_20260801` on Claude 5 models, mapped onto our checked tools;
+  - the unreadable-control card's picture; the locked laptop, Store apps, several screens and capture exclusion;
+  - remote start from the web and phone apps with the plan card's second factor, and notifications;
+  - desktop recordings in apps at level Full; Windows Sandbox as the VM;
+  - UI-TARS checked and not listed (no picture input in node-llama-cpp yet, no official GGUF).
+- **New §89.17, the owner's answers in chat** on the coding session's 17 readings: all kept as built, except the Sonnet 5.5 default, which is still to build, with the user's own pick winning. That default, the activity log's crop and a per-app saved-passwords screen are in §89's list for the next Fable session.
+- **Never run on a real desktop or service:** allowed actions in a real app, recording and replay, the lock screen, a Store app, a second screen, a real Anthropic or credits call, a remote start, and Windows Sandbox (off on the laptop, so §89.13's minimized-window question is still open). Each is a check in the owner checklist.
+- Also updated: the computer-use and Windows Sandbox rows in `external-services.md`, and feature map 8.6–8.9.
+- Docs only, on Opus.
+
 ### 17 Dec 2026 · Phase 13: computer use on the desktop, first slice built (decisions §89, docs)
 
 - **Decision §89 "As built"** records the first slice, built on Fable in `titan117-desktop`:
