@@ -72,12 +72,14 @@ describe("the audit", () => {
         lastSeen: T0,
         versions: [],
         os: [],
+        alert: "new",
+        alertAt: T0,
       }),
     );
-    await staff.mutation(api.errorReports.markFixed, { groupId, fixedIn: "1.4" });
+    await staff.mutation(api.errorReports.acknowledge, { groupId });
     const rows = await staff.query(api.adminAudit.recent, {});
     expect(rows.map((r) => [r.staff, r.action, r.target, r.at])).toEqual([
-      ["staff_1", "errors.markFixed", `fixedIn=1.4 groupId=${groupId}`, T0 + 1000],
+      ["staff_1", "errors.acknowledge", `groupId=${groupId}`, T0 + 1000],
       ["staff_1", "view", "screen=error group target=groupId=abc", T0],
     ]);
   });

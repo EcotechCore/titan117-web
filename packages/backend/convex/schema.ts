@@ -487,9 +487,17 @@ export default defineSchema({
     // Set by staff when a release fixes it (19.5): the app then says "Fixed in 1.4".
     fixedIn: v.optional(v.string()),
     issueUrl: v.optional(v.string()),
+    // The portal's alert (decided 17 Dec 2026): a new group, one back after its fix, or 10 reports
+    // within an hour. Shown as a badge until staff acknowledge it.
+    alert: v.optional(v.union(v.literal("new"), v.literal("back"), v.literal("spike"))),
+    alertAt: v.optional(v.number()),
+    // The current hour's window for the spike alert.
+    hourStart: v.optional(v.number()),
+    hourCount: v.optional(v.number()),
   })
     .index("by_signature", ["signature"])
-    .index("by_lastSeen", ["lastSeen"]),
+    .index("by_lastSeen", ["lastSeen"])
+    .index("by_alertAt", ["alertAt"]),
 
   /**
    * The product owner portal's audit (guardrails §12b, decisions §11): which
