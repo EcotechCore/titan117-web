@@ -32,6 +32,17 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 17 Dec 2026 · Phase 13: computer use on the desktop, first slice built (decisions §89, docs)
+
+- **Decision §89 "As built"** records the first slice, built on Fable in `titan117-desktop`:
+  - the Windows helper;
+  - ten `computer_*` tools in their own group, with app levels and the plan card;
+  - final steps that ask every time;
+  - the bar, Esc twice and the pause when the user takes over;
+  - screenshots sent to Claude, OpenRouter and local models.
+- **Left open:** the helper hasn't run on the owner's laptop (Smart App Control blocks unsigned programs; GitHub's Windows build checks it). The Settings page, remote start, the $1 cap, Claude's toolset, desktop recordings and the VM are still to build.
+- **Owner checklist:** Esc twice (stop or pause), and seeing the helper run once the app is signed.
+
 ### 17 Dec 2026 · Phase 13: computer use and desktop recordings planned (decisions §89)
 
 - **Decision §89, the owner's answers in chat.** Before choosing, the owner asked to look at Claude's computer use and OpenAI's Skydive (both on the real desktop, with per-app approval). What was decided:
