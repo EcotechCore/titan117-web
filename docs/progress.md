@@ -32,6 +32,24 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 17 Dec 2026 · Phase 13: computer use and desktop recordings planned (decisions §89)
+
+- **Decision §89, the owner's answers in chat.** Before choosing, the owner asked to look at Claude's computer use and OpenAI's Skydive (both on the real desktop, with per-app approval). What was decided:
+  - the user's own desktop first, then Windows Sandbox;
+  - one card for the plan and its apps, then free; send, pay, delete, publish and submit controls, and controls whose name can't be read, ask every time, laptop-only;
+  - app levels: full; view only for browsers and banking or trading apps (only the user can raise one); click only for code editors; never for terminals, admin tools, password managers and Titan117;
+  - Esc twice or the user's own mouse stops it;
+  - started at the laptop or from the web and phone apps;
+  - the user's Anthropic key, credits through OpenRouter with our own tools, or local UI-TARS, with a $1 default cap per task;
+  - desktop recordings replay by UI Automation control names without AI by default, with AI when the user chooses;
+  - the VM's network off by default.
+- **The building blocks:** our own small C# helper (.NET Framework 4.8, part of Windows) for UI Automation, `SendInput` and screenshots, started only by the engine. No new dependency.
+- **The registers:**
+  - The external-services rows were rechecked against the vendors' pages on 17 Dec 2026: Anthropic's `computer_toolset_20260801`, OpenRouter, Windows Sandbox's CLI, Windows' agent workspace.
+  - UFO, Windows-MCP and Cua (MIT) were cloned into the references, and OmniParser was marked not used.
+  - Also updated: a guardrail, an accepted risk in security B7, feature map 8.6–8.9 and the roadmap's order.
+- Docs only, on Opus. Nothing is built yet: §89 ends with the list for the Fable coding session, which waits for the owner's go (owner checklist).
+
 ### 17 Dec 2026 · Docs for the agent pages and error reports (decisions §86.15, §88)
 
 - **Agent pages (§86.15), built in web #102 and desktop #107:** the `page` parser in `@titan117/shared` (byte-identical desktop copy), `marketItems.page` and `comesWith`, `publicView`, `/api/v1/market/ours` and the `/marketplace` page's "What it does" fold. §86.15 now says what was built, the five choices made where the spec was open, and what's open (the Website check-up has no shelf; the Romanian accounting assistant's two names).
