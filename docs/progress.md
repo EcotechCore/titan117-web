@@ -32,6 +32,11 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 17 Dec 2026 · Layout v3: our own shelf, and the last pieces' owner items (decisions §86.4, §86.9, §86.11)
+
+- **Our own shelf for the desktop marketplace:** Convex `market.ours` (a public query) lists only items in our own GitHub organisations that staff verified at their current commit, never taken down; the public route `GET /api/v1/market/ours` reads the organisations from `TITAN117_ADDON_ORGS` and returns nothing when it's unset. No new table. Test in `market.test.ts`.
+- **Docs:** decisions §86.14 (what was built for pins, the marketplace and sign-in), the owner checklist (try the branch, the organisation to set up, details that differ from the mockup, and the owner's note that the Connectors shelf should grow to many services by category, each checked first).
+
 ### 16 Dec 2026 · Layout v3: the Library's owner items (decisions §86.8)
 
 Docs only, for the desktop's fifth layout v3 piece (branch `claude/layout-v3-library-24c5c1` there): the Library with Documents, Made by agents and Skills. Decisions §86.8 gains one item: it shows only what the engine knows (recent files from the folder agent's index, each artifact's first author; no new table), and where Documents, Artifacts and Skills now live. The owner checklist's interim-homes item is updated (Library is built; Skills stays in Settings › Customize), and the layout v3 section gains three items: try the Library, what differs from the mockup, and three questions (Ask about it, Try's agent, opening a file). Copied to the desktop with `scripts/sync-docs.py`.
