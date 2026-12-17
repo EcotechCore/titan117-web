@@ -865,6 +865,12 @@ a.cap:hover { background: var(--tile); }
 .market-warn { color: var(--accent, #1a5fd0); }
 .market-install { font-size: 13px; color: var(--muted-fg); margin-top: auto; }
 .market-install code, .empty code { font-family: var(--mono, ui-monospace, monospace); font-size: 12px; background: var(--tile); padding: 2px 6px; border-radius: 6px; word-break: break-all; }
+.market-page { font-size: 14px; }
+.market-page summary { cursor: pointer; font-weight: 600; }
+.market-page-part { margin-top: 10px; }
+.market-page-part h4 { font-size: 13px; font-weight: 600; margin: 0 0 4px; }
+.market-page-part ul { margin: 0; padding-left: 18px; color: var(--muted-fg); }
+.market-page-part p { margin: 0; color: var(--muted-fg); }
 .market-note { color: var(--muted-fg); font-size: 14px; margin-top: 32px; max-width: 760px; }
 .empty a { text-decoration: underline; }
 
