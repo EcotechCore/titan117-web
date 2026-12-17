@@ -61,8 +61,11 @@ export async function secondFactorMinutes(
   } catch {
     return null;
   }
-  const secretKey = process.env.CLERK_SECRET_KEY;
-  const jwtKey = process.env.CLERK_JWT_KEY;
+  // Staff sign in with their own Clerk application (decisions §66.25): its keys, once they are set.
+  const staffKeys =
+    switchName === "PORTAL_TWO_FACTOR" && (process.env.CLERK_STAFF_SECRET_KEY || process.env.CLERK_STAFF_JWT_KEY);
+  const secretKey = staffKeys ? process.env.CLERK_STAFF_SECRET_KEY : process.env.CLERK_SECRET_KEY;
+  const jwtKey = staffKeys ? process.env.CLERK_STAFF_JWT_KEY : process.env.CLERK_JWT_KEY;
   if (!secretKey && !jwtKey) return null;
   try {
     const claims = (await verifyToken(sessionToken, {

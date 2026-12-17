@@ -492,6 +492,18 @@ export default defineSchema({
     .index("by_lastSeen", ["lastSeen"]),
 
   /**
+   * The product owner portal's audit (guardrails §12b, decisions §11): which
+   * staff member viewed or changed what, and when. Append-only: written by
+   * the admin wrapper and `adminAudit.logView`, never changed; kept 2 years.
+   */
+  adminAudit: defineTable({
+    staffId: v.id("users"),
+    action: v.string(),
+    target: v.string(),
+    at: v.number(),
+  }).index("by_at", ["at"]),
+
+  /**
    * Comments on shared pages (17.14; §32: what the user shares): written by
    * anyone with the link, or the owner's replies. Deleted with the page.
    */

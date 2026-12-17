@@ -9,6 +9,7 @@
  */
 
 import type * as account from "../account.js";
+import type * as adminAudit from "../adminAudit.js";
 import type * as billing from "../billing.js";
 import type * as credits from "../credits.js";
 import type * as crons from "../crons.js";
@@ -41,6 +42,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   account: typeof account;
+  adminAudit: typeof adminAudit;
   billing: typeof billing;
   credits: typeof credits;
   crons: typeof crons;

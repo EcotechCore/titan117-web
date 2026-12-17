@@ -203,6 +203,7 @@ export const groupReports = adminQuery({
 
 /** Staff: link a group to the release that fixed it, and its issue (19.5, 19.9). */
 export const markFixed = adminMutation({
+  audit: "errors.markFixed",
   args: { groupId: v.id("errorGroups"), fixedIn: v.string(), issueUrl: v.optional(v.string()) },
   handler: async (ctx, { groupId, fixedIn, issueUrl }) => {
     const group = await ctx.db.get(groupId);
