@@ -32,6 +32,11 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 17 Dec 2026 · Our marketplace's first set and agent pages, approved (decisions §86.15)
+
+- **Approved by the owner:** an optional `page` object in `titan.json` (category, what it reads, what you get, never without your yes, works with; "comes with" is the add-on's own skills), shown by `/api/v1/market/ours`, `/marketplace` and the desktop's agent sheet; 27 agents, a monthly website check-up and 12 skills for small companies; Hiring helper never scores or ranks candidates.
+- **Docs only, written on Opus:** decisions §86.15 with the spec for the coding session (parser, `marketItems` fields, `publicView`, the web page, the desktop sheet, packaging one repository per item), the §11 row for `marketItems`, claude-seo (MIT) in the open-source references, owner items (read the texts, name our add-ons organisation, three texts for a professional's eye, Romanian first). The texts themselves are in the desktop repo's `marketplace-addons/`. Nothing built yet.
+
 ### 17 Dec 2026 · Layout v3: our own shelf, and the last pieces' owner items (decisions §86.4, §86.9, §86.11)
 
 - **Our own shelf for the desktop marketplace:** Convex `market.ours` (a public query) lists only items in our own GitHub organisations that staff verified at their current commit, never taken down; the public route `GET /api/v1/market/ours` reads the organisations from `TITAN117_ADDON_ORGS` and returns nothing when it's unset. No new table. Test in `market.test.ts`.
