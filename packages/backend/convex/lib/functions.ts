@@ -80,6 +80,12 @@ export function staffSecondFactorFresh(user: { staffSecondFactorAt?: number }, n
 }
 
 export async function requireAdmin(ctx: Ctx) {
+  // Once the staff Clerk application is set up, staff sign in only through it (decisions §66.25).
+  const staffIssuer = process.env.CLERK_STAFF_FRONTEND_API_URL;
+  if (staffIssuer) {
+    const identity = await ctx.auth.getUserIdentity();
+    if (identity && (identity.issuer ?? "").replace(/\/$/, "") !== staffIssuer.replace(/\/$/, "")) fail("FORBIDDEN");
+  }
   const user = await requireUser(ctx);
   if (user.role !== "admin") fail("FORBIDDEN");
   if (!staffSecondFactorFresh(user, Date.now())) fail("FORBIDDEN");
@@ -153,12 +159,44 @@ export const deviceMutation = customMutation(mutation, {
 });
 
 /**
+ * What an audit row says about the call's arguments: ids, versions and
+ * choices, each cut short. Never more than 300 characters.
+ */
+export function auditTarget(args: Record<string, unknown>) {
+  const parts = Object.entries(args)
+    .filter(([, value]) => ["string", "number", "boolean"].includes(typeof value) || value === null)
+    .map(([key, value]) => `${key}=${String(value).replace(/\s+/g, " ").slice(0, 80)}`);
+  return parts.join(" ").slice(0, 300);
+}
+
+/**
  * An admin with a verified second factor (guardrails §12b). The role is set
- * only from the Convex CLI. Writing the `adminAudit` row comes with that
- * table in phase 5.
+ * only from the Convex CLI.
+ *
+ * Every admin change names itself (`audit: "errors.markFixed"`; the type makes
+ * it required) and, once it succeeds, the wrapper appends its `adminAudit`
+ * row in the same transaction. A Convex query can't write, so a view is
+ * logged by the portal calling `adminAudit.logView` as each screen opens.
  */
 export const adminQuery = customQuery(query, customCtx(requireAdmin));
-export const adminMutation = customMutation(mutation, customCtx(requireAdmin));
+export const adminMutation = customMutation(mutation, {
+  args: {},
+  input: async (ctx, _args, extra: { audit: string }) => {
+    const { user } = await requireAdmin(ctx);
+    return {
+      ctx: { user },
+      args: {},
+      onSuccess: async ({ args }: { args: Record<string, unknown> }) => {
+        await ctx.db.insert("adminAudit", {
+          staffId: user._id,
+          action: extra.audit,
+          target: auditTarget(args),
+          at: Date.now(),
+        });
+      },
+    };
+  },
+});
 
 /**
  * Only our own server (the credits proxy on Vercel) knows PROXY_SECRET, kept

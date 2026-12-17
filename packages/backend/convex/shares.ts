@@ -217,6 +217,7 @@ export const openReports = adminQuery({
  * the row with the reason (the statement of reasons); "kept" leaves it live.
  */
 export const decide = adminMutation({
+  audit: "shares.decide",
   args: {
     publicId: v.string(),
     decision: v.union(v.literal("removed"), v.literal("kept")),

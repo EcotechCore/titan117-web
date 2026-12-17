@@ -296,6 +296,7 @@ export const adminItems = adminQuery({
 
 /** Staff: mark an item verified at the commit they read, or take the mark off. */
 export const setVerified = adminMutation({
+  audit: "market.setVerified",
   args: { itemId: v.id("marketItems"), commit: v.union(v.string(), v.null()) },
   handler: async (ctx, { itemId, commit }) => {
     const item = await ctx.db.get(itemId);
@@ -316,6 +317,7 @@ export const setVerified = adminMutation({
  * every open report is marked handled.
  */
 export const decide = adminMutation({
+  audit: "market.decide",
   args: { itemId: v.id("marketItems"), decision: v.union(v.literal("removed"), v.literal("kept")), reason: v.string() },
   handler: async (ctx, { itemId, decision, reason }) => {
     const item = await ctx.db.get(itemId);

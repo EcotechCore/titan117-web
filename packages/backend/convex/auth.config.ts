@@ -6,13 +6,18 @@ import type { AuthConfig } from "convex/server";
 // it, Convex's docs call it CLERK_JWT_ISSUER_DOMAIN) in the Convex
 // deployment's environment variables.
 //
-// The staff Clerk application for the product owner portal is added here as a
-// second provider in phase 5, with the portal's first Convex calls.
+// The staff Clerk application for the product owner portal (decisions
+// §66.25) is the second provider, once CLERK_STAFF_FRONTEND_API_URL is set
+// (with the Convex integration switched on in the staff Clerk dashboard).
+// Admin functions then accept only its tokens (lib/functions.ts).
+const staff = process.env.CLERK_STAFF_FRONTEND_API_URL;
+
 export default {
   providers: [
     {
       domain: process.env.CLERK_FRONTEND_API_URL!,
       applicationID: "convex",
     },
+    ...(staff ? [{ domain: staff, applicationID: "convex" }] : []),
   ],
 } satisfies AuthConfig;

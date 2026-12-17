@@ -16,6 +16,9 @@ crons.daily("account deletion", { hourUTC: 4, minuteUTC: 0 }, internal.account.p
 // Error reports older than 90 days (errorReports.ts, decisions §22).
 crons.daily("error reports", { hourUTC: 4, minuteUTC: 30 }, internal.errorReports.prune, {});
 
+// The portal's audit rows older than 2 years (adminAudit.ts, decisions §11).
+crons.daily("portal audit", { hourUTC: 4, minuteUTC: 45 }, internal.adminAudit.prune, {});
+
 // Remote messages past their expiry and old pairings (remote.ts, decisions §64).
 crons.interval("remote messages", { minutes: 10 }, internal.remote.prune, {});
 

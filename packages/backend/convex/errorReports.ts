@@ -13,6 +13,9 @@ import { deviceByTokenHash } from "./devices";
 import { adminMutation, adminQuery, fail, proxyServerMutation } from "./lib/functions";
 
 export const KEEP_DAYS = 90;
+/** Reports within an hour that make a group's spike alert. */
+export const SPIKE_PER_HOUR = 10;
+const HOUR = 60 * 60 * 1000;
 /** Reports one user may send in a day; more are refused (RATE_LIMITED). */
 export const MAX_REPORTS_PER_DAY = 20;
 const DAY = 24 * 60 * 60 * 1000;
@@ -72,6 +75,30 @@ export function signatureOf(feature: string, message: string, stack: string) {
   return `${feature}|${msg}|${frames.join("|")}`;
 }
 
+/** -1, 0 or 1, comparing dotted version numbers ("0.10.0" is after "0.9.2"). */
+export function compareVersions(a: string, b: string) {
+  const pa = a.split(/[.+-]/).map((p) => parseInt(p, 10) || 0);
+  const pb = b.split(/[.+-]/).map((p) => parseInt(p, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d) return d > 0 ? 1 : -1;
+  }
+  return 0;
+}
+
+/**
+ * The portal's alert for a group as a report arrives (decided 17 Dec 2026):
+ * a new group; one marked fixed that comes back from the fixed release or
+ * later (older versions still having it is expected); or the tenth report
+ * within an hour.
+ */
+export function alertFor(r: { isNew: boolean; fixedIn?: string; appVersion: string; hourCount: number }) {
+  if (r.isNew) return "new" as const;
+  if (r.fixedIn && compareVersions(r.appVersion, r.fixedIn) >= 0) return "back" as const;
+  if (r.hourCount === SPIKE_PER_HOUR) return "spike" as const;
+  return null;
+}
+
 /** A short code the user can quote to support, e.g. T117-4F2A9C. */
 function newRef() {
   const bytes = new Uint8Array(4);
@@ -126,6 +153,7 @@ export const submitForDevice = proxyServerMutation({
       .query("errorGroups")
       .withIndex("by_signature", (q) => q.eq("signature", signature))
       .unique();
+    const isNew = !group;
     if (!group) {
       const groupId = await ctx.db.insert("errorGroups", {
         signature,
@@ -139,11 +167,17 @@ export const submitForDevice = proxyServerMutation({
       });
       group = (await ctx.db.get(groupId))!;
     }
+    const sameHour = group.hourStart !== undefined && now - group.hourStart < HOUR;
+    const hourCount = sameHour ? (group.hourCount ?? 0) + 1 : 1;
+    const alert = alertFor({ isNew, fixedIn: group.fixedIn, appVersion: report.appVersion, hourCount });
     await ctx.db.patch(group._id, {
       count: group.count + 1,
       lastSeen: now,
       versions: remember(group.versions, report.appVersion),
       os: remember(group.os, report.os),
+      hourStart: sameHour ? group.hourStart : now,
+      hourCount,
+      ...(alert ? { alert, alertAt: now } : {}),
     });
     const ref = newRef();
     await ctx.db.insert("errorReports", { userId, groupId: group._id, ref, at: now, ...report });
@@ -203,6 +237,7 @@ export const groupReports = adminQuery({
 
 /** Staff: link a group to the release that fixed it, and its issue (19.5, 19.9). */
 export const markFixed = adminMutation({
+  audit: "errors.markFixed",
   args: { groupId: v.id("errorGroups"), fixedIn: v.string(), issueUrl: v.optional(v.string()) },
   handler: async (ctx, { groupId, fixedIn, issueUrl }) => {
     const group = await ctx.db.get(groupId);
@@ -210,8 +245,32 @@ export const markFixed = adminMutation({
     if (!/^\d+\.\d+(\.\d+)?$/.test(fixedIn)) fail("FORBIDDEN");
     await ctx.db.patch(groupId, {
       fixedIn,
+      // Fixed: its alert is handled.
+      alert: undefined,
+      alertAt: undefined,
       ...(issueUrl && /^https:\/\//.test(issueUrl) ? { issueUrl: issueUrl.slice(0, 300) } : {}),
     });
+    return { ok: true };
+  },
+});
+
+/** Staff: the groups with an alert, newest alert first (the portal's badge and Alerts list). */
+export const alerts = adminQuery({
+  args: {},
+  handler: async (ctx) =>
+    (await ctx.db.query("errorGroups").withIndex("by_alertAt").order("desc").take(100))
+      .filter((g) => g.alert !== undefined)
+      .map((g) => ({ _id: g._id, title: g.title, feature: g.feature, alert: g.alert!, alertAt: g.alertAt!, count: g.count, fixedIn: g.fixedIn ?? null })),
+});
+
+/** Staff: an alert seen and handled; the group stays as it is. */
+export const acknowledge = adminMutation({
+  audit: "errors.acknowledge",
+  args: { groupId: v.id("errorGroups") },
+  handler: async (ctx, { groupId }) => {
+    const group = await ctx.db.get(groupId);
+    if (!group) fail("NOT_FOUND");
+    await ctx.db.patch(groupId, { alert: undefined, alertAt: undefined });
     return { ok: true };
   },
 });
