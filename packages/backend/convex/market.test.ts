@@ -214,6 +214,31 @@ describe("verified, reports and takedown (decisions §66.11)", () => {
   });
 });
 
+describe("our own shelf (decisions §86.9)", () => {
+  it("lists only verified items from our own organisations, at the verified commit", async () => {
+    const t = setup();
+    await staff(t);
+    fakeGitHub([
+      { full_name: "titan117-addons/bookkeeper", file: manifest("bookkeeper") },
+      { full_name: "titan117-addons/draft", file: manifest("draft") },
+      { full_name: "acme/clerk", file: manifest("clerk") },
+    ]);
+    await t.action(internal.market.refresh, {});
+    const items = await t.run((ctx) => ctx.db.query("marketItems").collect());
+    for (const item of items.filter((i) => i.name !== "draft"))
+      await admin(t).mutation(api.market.setVerified, { itemId: item._id, commit: SHA });
+    expect((await t.query(api.market.ours, { owners: ["Titan117-Addons"] })).map((i) => i.name)).toEqual(["bookkeeper"]);
+    expect(await t.query(api.market.ours, { owners: [] })).toEqual([]);
+    expect(await t.query(api.market.ours, { owners: ["../x"] })).toEqual([]);
+    // A new commit isn't checked yet: off the shelf until staff verify it again.
+    fakeGitHub([
+      { full_name: "titan117-addons/bookkeeper", file: manifest("bookkeeper"), sha: SHA2, pushed: "2026-11-25T10:00:00Z" },
+    ]);
+    await t.action(internal.market.refresh, {});
+    expect(await t.query(api.market.ours, { owners: ["titan117-addons"] })).toEqual([]);
+  });
+});
+
 describe("installs and ratings (decisions §66.12)", () => {
   const SECRET = "s".repeat(48);
   async function listedWithDevice(t: T) {
