@@ -32,6 +32,12 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 19 Dec 2026 · Computer use: speed and reach, session B of decisions §100 (docs)
+
+- §100's session-B checklist ticked for what the desktop branch `claude/d100-computer-use-274ebd` built and tested (items 9–14); the real run on the laptop with a model and the timing table's numbers is still open.
+- **Dexter-1 0.8B checked against its Hugging Face card** (guardrails §11b): Apache 2.0, but served from a GPU server and 700 ms or more a step locally on a Mac; nothing for a Windows processor. Not built. Its row is in `external-services.md`.
+- Owner checklist: confirm the pointing model's outcome, try session B on the built app, the phrases that press, and pointer tolerance.
+
 ### 19 Dec 2026 · Learning first, a talk bar, and the rest of freefall (decisions §100, docs)
 
 - A comparison with freefall (MIT, read again at its latest commit) found that its three speed ideas are all built in the desktop (§90, desktop #116 and #118), and listed what it has that we don't. The owner picked ten.
