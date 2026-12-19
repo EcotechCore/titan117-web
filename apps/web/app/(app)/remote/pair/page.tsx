@@ -14,9 +14,11 @@ import type { Id } from "@titan117/backend/dataModel";
 import { PUBLIC_KEY_PATTERN, pairingCode } from "@titan117/shared";
 import { useAction, useConvexAuth, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
+import { CircleAlert, CircleCheck, CircleX, Globe, KeyRound, Link2Off, ShieldAlert, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
+import { CenterCard, IconTile } from "@/components/app/v3";
 import { browserCanPair, browserName, ensureDeviceKey, isPhone, needsSecondFactor, trustLaptop } from "@/lib/remote-keys";
 
 const noop = () => () => {};
@@ -96,62 +98,70 @@ export default function Pair() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-5 px-4 text-center">
-      <p className="font-semibold tracking-[.04em]">TITAN117</p>
+    <CenterCard>
       {!loaded ? null : !link ? (
         <>
-          <h1 className="text-2xl font-medium">This pairing link isn&apos;t valid</h1>
-          <p className="text-[#6b6b6b]">On the laptop, open Remote control and choose Pair a phone or browser.</p>
+          <IconTile icon={Link2Off} />
+          <h1 className="v3-title">This pairing link isn&apos;t valid</h1>
+          <p className="v3-muted">On the laptop, open Remote control and choose Pair a phone or browser.</p>
         </>
       ) : step === "unsupported" ? (
         <>
-          <h1 className="text-2xl font-medium">This browser can&apos;t keep a key safely</h1>
-          <p className="text-[#6b6b6b]">Use a current Edge, Chrome, Safari or Firefox, not a private window.</p>
+          <IconTile icon={ShieldAlert} />
+          <h1 className="v3-title">This browser can&apos;t keep a key safely</h1>
+          <p className="v3-muted">Use a current Edge, Chrome, Safari or Firefox, not a private window.</p>
         </>
       ) : step === "code" && !refused ? (
         <>
-          <h1 className="text-2xl font-medium">Check the code on your laptop</h1>
-          <p className="font-mono text-4xl tracking-[.12em] text-accent-deep">{code}</p>
-          <p className="text-[#6b6b6b]">
+          <IconTile icon={KeyRound} />
+          <h1 className="v3-title">Check the code on your laptop</h1>
+          <p className="v3-card w-full px-4 py-3 font-mono text-[24px] font-semibold tracking-[.16em] text-[var(--v3-link)]">
+            {code}
+          </p>
+          <p className="v3-muted">
             {link.laptopName} shows a code too. If it&apos;s the same, click Allow there. If it isn&apos;t, click Don&apos;t
             allow.
           </p>
         </>
       ) : step === "done" ? (
         <>
-          <h1 className="text-2xl font-medium">Paired with {link.laptopName}</h1>
-          <p className="text-[#6b6b6b]">Only this browser and your laptop can read what you send each other.</p>
-          <Link
-            href="/remote"
-            className="flex h-11 items-center justify-center rounded-[10px] bg-grad font-medium text-white hover:brightness-[1.06]"
-          >
+          <IconTile icon={CircleCheck} />
+          <h1 className="v3-title">Paired with {link.laptopName}</h1>
+          <p className="v3-muted">Only this browser and your laptop can read what you send each other.</p>
+          <Link href="/remote" className="v3-btn v3-btn-primary v3-btn-lg mt-2 w-full">
             Open Remote control
           </Link>
         </>
       ) : step === "refused" || refused ? (
         <>
-          <h1 className="text-2xl font-medium">Not paired</h1>
-          <p className="text-[#6b6b6b]">The laptop didn&apos;t allow it, or the link ran out. Start again on the laptop.</p>
+          <IconTile icon={CircleX} />
+          <h1 className="v3-title">Not paired</h1>
+          <p className="v3-muted">The laptop didn&apos;t allow it, or the link ran out. Start again on the laptop.</p>
         </>
       ) : (
         <>
-          <h1 className="text-2xl font-medium">Pair this {phone ? "phone" : "browser"} with {link.laptopName}?</h1>
-          <p className="text-[#6b6b6b]">
+          <IconTile icon={phone ? Smartphone : Globe} />
+          <h1 className="v3-title">
+            Pair this {phone ? "phone" : "browser"} with {link.laptopName}?
+          </h1>
+          <p className="v3-muted">
             You&apos;ll be able to start tasks there and answer its approvals from here. To make sure it&apos;s you,
             confirm with your second factor.
           </p>
           {step === "error" && (
-            <p className="text-danger" role="alert">
+            <p className="v3-alert w-full" role="alert">
+              <CircleAlert size={16} strokeWidth={2} aria-hidden="true" />
               That didn&apos;t work. Your account needs two-factor sign-in, and the link works once for five minutes.
             </p>
           )}
           {step === "limit" && (
-            <p className="text-danger" role="alert">
+            <p className="v3-alert w-full" role="alert">
+              <CircleAlert size={16} strokeWidth={2} aria-hidden="true" />
               Your plan&apos;s devices are all paired. Remove one on the laptop first.
             </p>
           )}
           <button
-            className="h-11 rounded-[10px] bg-grad font-medium text-white hover:brightness-[1.06] disabled:opacity-60"
+            className="v3-btn v3-btn-primary v3-btn-lg mt-2 w-full"
             disabled={step === "working" || !isAuthenticated}
             onClick={() => void pair()}
           >
@@ -159,6 +169,6 @@ export default function Pair() {
           </button>
         </>
       )}
-    </main>
+    </CenterCard>
   );
 }
