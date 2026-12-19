@@ -11,9 +11,11 @@ import { api } from "@titan117/backend/api";
 import type { Id } from "@titan117/backend/dataModel";
 import { useAction, useConvexAuth, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
+import { CircleAlert, CircleCheck, Link2Off, ShieldCheck } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
+import { CenterCard, IconTile } from "@/components/app/v3";
 import { needsSecondFactor } from "@/lib/remote-keys";
 
 function Enable() {
@@ -51,38 +53,42 @@ function Enable() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-5 px-4 text-center">
-      <p className="font-semibold tracking-[.04em]">TITAN117</p>
+    <CenterCard>
       {laptops === undefined ? null : !laptop ? (
         <>
-          <h1 className="text-2xl font-medium">This link isn&apos;t for a laptop on your account</h1>
-          <p className="text-[#6b6b6b]">Start again from Remote control in the Titan117 app.</p>
+          <IconTile icon={Link2Off} />
+          <h1 className="v3-title">This link isn&apos;t for a laptop on your account</h1>
+          <p className="v3-muted">Start again from Remote control in the Titan117 app.</p>
         </>
       ) : status === "done" || laptop.remoteOn ? (
         <>
-          <h1 className="text-2xl font-medium">Remote control is on for {laptop.name}</h1>
-          <p className="text-[#6b6b6b]">Go back to the Titan117 app to pair your phone or this browser.</p>
+          <IconTile icon={CircleCheck} />
+          <h1 className="v3-title">Remote control is on for {laptop.name}</h1>
+          <p className="v3-muted">Go back to the Titan117 app to pair your phone or this browser.</p>
         </>
       ) : (
         <>
-          <h1 className="text-2xl font-medium">Switch on remote control for {laptop.name}?</h1>
-          <p className="text-[#6b6b6b]">
+          <IconTile icon={ShieldCheck} />
+          <h1 className="v3-title">Switch on remote control for {laptop.name}?</h1>
+          <p className="v3-muted">
             Your phone, other browsers and your own chat bot will be able to start tasks on this laptop and answer its
             approvals. Deleting, paying, sending things out and changing permissions are still approved on the laptop.
             To make sure it&apos;s you, confirm with your second factor (a passkey or an authenticator app).
           </p>
           {status === "error" && (
-            <p className="text-danger" role="alert">
+            <p className="v3-alert w-full" role="alert">
+              <CircleAlert size={16} strokeWidth={2} aria-hidden="true" />
               That didn&apos;t work. Your account needs two-factor sign-in switched on (in your profile), then try again.
             </p>
           )}
           {status === "plan" && (
-            <p className="text-danger" role="alert">
+            <p className="v3-alert w-full" role="alert">
+              <CircleAlert size={16} strokeWidth={2} aria-hidden="true" />
               Remote control needs an active plan.
             </p>
           )}
           <button
-            className="h-11 rounded-[10px] bg-grad font-medium text-white hover:brightness-[1.06] disabled:opacity-60"
+            className="v3-btn v3-btn-primary v3-btn-lg mt-2 w-full"
             disabled={status === "working"}
             onClick={() => void go()}
           >
@@ -90,7 +96,7 @@ function Enable() {
           </button>
         </>
       )}
-    </main>
+    </CenterCard>
   );
 }
 
