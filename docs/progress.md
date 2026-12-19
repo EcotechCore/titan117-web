@@ -32,6 +32,17 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 19 Dec 2026 · Every task is recorded and gets cheaper (decisions §101, docs)
+
+- Research on self-learning agents (Codex Record & Replay on OpenAI's own docs; two papers on saved workflows) and a look at the desktop's learning code. Found: a learned task may use only the 20 tools in `recipe.ts`, so finished browser, computer-use and connector tasks can't be learned yet; recording by hand works for the browser and desktop apps.
+- **Decision §101:**
+  - every finished task keeps its steps on the laptop for 30 days, and nothing is deleted without telling the user;
+  - learning is on by default with no switch: every finished task is learned by itself as a draft when that is free, and asks only when learning costs credits;
+  - every kind of task: browser and computer-use tasks become recordings that replay without AI, connectors' reading tools become recipe steps, judgement keeps one AI step, mixed tasks chain them;
+  - paying, ordering, sending, publishing and deleting still ask every time;
+  - a check on every replay, repair by a local model first, and the saving shown only as measured;
+  - no models with refusals removed (Heretic not used); a game coach later; playing games for the user not taken.
+- Ten owner items. Nothing built. Copied to desktop; pop not yet (it is ten doc files behind, on a branch with uncommitted work).
 ### 19 Dec 2026 · Session A of decision §100 built in the desktop (docs)
 
 - §100's checklist ticks items 1–8 (Learning screen, app notes, stated preferences with Undo, what was learned in computer-use and talk-key prompts, the talk bar, the Talk button, early transcription, read aloud and the spoken language), built on the desktop branch `claude/d100-learning-voice` and seen in the running app. The real run with a voice stays open.
