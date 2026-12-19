@@ -32,6 +32,16 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 19 Dec 2026 · Learning first, a talk bar, and the rest of freefall (decisions §100, docs)
+
+- A comparison with freefall (MIT, read again at its latest commit) found that its three speed ideas are all built in the desktop (§90, desktop #116 and #118), and listed what it has that we don't. The owner picked ten.
+- **Decision §100:**
+  - learning on top: a Learning screen in the icon column, app notes, and preferences the user states remembered with Undo;
+  - a talk bar with Type instead, a Talk button in the icon column, early transcription, spoken replies (off by default) and the language you speak;
+  - for computer use, a timing log per action, more instant phrases and line commands, pointer tolerance, and `find` through UI Automation; a local pointing model only after a check;
+  - freefall's notice in the licences file, a stop after three refused turns, and keys typed before a card thrown away.
+- Seven owner items. Built next on Fable, in two sessions.
+
 ### 19 Dec 2026 · Phase 13: computer use without extra questions (decisions §99, docs)
 
 - The owner's test of the talk key found four problems:
