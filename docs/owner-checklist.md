@@ -350,6 +350,8 @@ Decision §100. Built on Fable in two sessions; these are the readings to confir
 - [ ] **Read answers aloud (§100.8):** off by default, with Windows' own voices. Say if it should be on.
 - [ ] **The pointing model (§100.13):** a small local model (Dexter-1) only if it runs fast enough on a Windows laptop's processor; otherwise not built. Confirm.
 - [ ] **Best model by default from a benchmark:** not taken until the timing log has real numbers. Confirm.
+- [ ] **Try session A on your laptop (§100 items 1–8; desktop branch `claude/d100-learning-voice`):** press the **microphone at the bottom of the icon column**, say yes to the microphone, and ask for something in Romanian (e.g. "Deschide Notepad și scrie salut"). Watch the bar show your words as you speak and close before Titan acts. Then right-click the microphone, **Type instead**, type "I use Edge", and check "Remembered: I use Edge · Undo" under your message; press Undo. Open **Learning** (the brain) and add an app note for Outlook. In **Settings → Voice** turn **Read answers aloud** on and ask a short question. Claude couldn't speak into a microphone, so none of the spoken part has been seen with a real voice.
+- [ ] **Readings in session A to confirm:** a spoken request is sent without waiting the 4 seconds when you stop for 2 s after a finished sentence (Send now sends at once); Learning is the one screen pinned by default; "Learned N things this week" counts memories, app notes, learned tasks and skills, not past tasks; when a preference isn't clear ("I'd go with Edge"), one short model question decides, counted in the task's cost; Titan doesn't yet offer an app note after a task (only you write them, on the Learning screen).
 
 ## Phase 14 · Marketing and video (started 24 Nov 2026)
 

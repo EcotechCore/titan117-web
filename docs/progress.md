@@ -32,6 +32,11 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 19 Dec 2026 · Session A of decision §100 built in the desktop (docs)
+
+- §100's checklist ticks items 1–8 (Learning screen, app notes, stated preferences with Undo, what was learned in computer-use and talk-key prompts, the talk bar, the Talk button, early transcription, read aloud and the spoken language), built on the desktop branch `claude/d100-learning-voice` and seen in the running app. The real run with a voice stays open.
+- Owner checklist: try session A on the laptop, and the readings to confirm (2 s early send, Learning pinned by default, what "learned this week" counts, the model question for unclear preferences, no app-note offer yet).
+
 ### 19 Dec 2026 · Learning first, a talk bar, and the rest of freefall (decisions §100, docs)
 
 - A comparison with freefall (MIT, read again at its latest commit) found that its three speed ideas are all built in the desktop (§90, desktop #116 and #118), and listed what it has that we don't. The owner picked ten.
