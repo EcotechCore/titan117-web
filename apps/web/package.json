@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@clerk/nextjs": "^7.10.10",
+    "@clerk/nextjs": "^7.15.1",
     "@titan117/backend": "workspace:*",
     "@titan117/shared": "workspace:*",
     "convex": "^1.51.0",
