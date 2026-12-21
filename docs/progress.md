@@ -32,6 +32,10 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 21 Dec 2026 · Security-testing agent Step 1 built (desktop); shared docs updated
+
+- **Decision §103 Step 1 was built in `titan117-desktop`** (scanners, recon/config checks and the two-output report, behind the permission layer and the network policy, with tests). This change updates the **shared docs** to match: the guardrails §4 line for the security agent, `security.md` A6, the open-source-references licence rows for subfinder/httpx/tlsx/nuclei/ast-grep (all MIT, cloned and `LICENSE` opened 21 Dec 2026), and the owner-checklist §103 section (Step 1 done; Step 2 held for the OpenRouter red-teaming decision). Shared docs are edited here and synced to desktop/pop (§6); run `scripts/sync-docs.py` after this merges. No code in this repo.
+
 ### 21 Dec 2026 · Content policy and a security-testing agent (decisions §102, §103, docs)
 
 - Two decisions settled in discussion and written in `titan117-web`, then synced. No code.
