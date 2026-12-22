@@ -32,6 +32,11 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 22 Dec 2026 · Docs: decision 109, the coding agent catches up, and agents work together
+
+- A plan the owner accepted in chat ("Record and start"): what the coding engine lacks beside Claude Code and the like, added in seven batches on five tracks, each through our own permission layer; agents that message each other and code at the same time; several chats side by side. Batch 1 (context size, effort, `AGENTS.md` and `CLAUDE.md`, formatting) is built in titan117-desktop and written into the decision as built.
+- Five choices for the owner are on the checklist. Nothing changes in this repo's code.
+
 ### 22 Dec 2026 · Docs: decision 108, thinking through OpenRouter
 
 - §108: thinking is now read from OpenRouter answers for every model that gives it out, kept as words and never sent back; one choice left for the owner (sending it back between steps). Owner checklist: try it with a real model, and that choice.
