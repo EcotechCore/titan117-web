@@ -32,6 +32,11 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 22 Dec 2026 · Docs: decision 105 as built, with the numbers after
+
+- §105 items 4, 7, 9, 10, 11 and 12 now say what was built in the desktop app; new item 13 (several steps in one reply) and item 14 (the benchmark after: 15 of 15 right, the five tasks 2.8–8.7 s where they took 5.6–49.4 s).
+- Item 12 corrected: a message typed while a computer-use task works counts as any message of the user's (§91.3, §91.4), which the first wording contradicted. Added to the owner checklist to confirm, with item 13.
+
 ### 22 Dec 2026 · Docs: decision 105, computer use faster and easier to follow
 
 - Decision §105 and its owner items: the real-model benchmark for computer use and its first numbers, fewer model requests, shorter waits, choosing an item in one step, live steps, steering a running task. Built in `titan117-desktop`; nothing changes in the web app.
