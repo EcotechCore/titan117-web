@@ -32,6 +32,20 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 22 Dec 2026 · Docs: decision 108, thinking through OpenRouter
+
+- §108: thinking is now read from OpenRouter answers for every model that gives it out, kept as words and never sent back; one choice left for the owner (sending it back between steps). Owner checklist: try it with a real model, and that choice.
+
+### 22 Dec 2026 · Docs: decision 108, stages B and C as built
+
+- §108 now says what stages B and C built in the desktop app and where they differ from the plan: parts worked out from the messages instead of stored, the four kinds `show` takes, the to-do list as a `show` kind, `ask_user` answered at the laptop only, both tools shown at every step, and the flowchart fix (Mermaid's own layout, since ELK isn't shipped).
+- Design notes: a reply's parts and the question card. Owner checklist: try B and C with a real model; say if questions should be answerable away from the laptop.
+
+### 22 Dec 2026 · Docs: decision 108, stage A as built
+
+- §108 now says what stage A built in the desktop app: the agent kept on every message, the rule for a chat's own avatar, the hand-over line, a step that opens to its answer, code blocks with Shiki, a name that opens each file made, and Copy buttons that work without a clipboard permission.
+- Design notes: who wrote a reply, a step's answer, code blocks, files made. Owner checklist: try stage A on a real chat.
+
 ### 22 Dec 2026 · Docs: decision 108, a plan for who wrote each reply and for visuals in the chat
 
 - New decision §108 (**a plan, to be confirmed, nothing built**): every message keeps its agent, so a chat can show several faces; a reply made of typed parts drawn by our own components; a free `ask_user` question card; no agent HTML and no fetched pictures in the chat; three stages. Channels with several agents in one thread are left for their own decision.
