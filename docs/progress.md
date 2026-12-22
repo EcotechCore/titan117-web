@@ -32,6 +32,26 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 23 Dec 2026 · Docs: decision 109, batch 7 as built (the coding benchmark, not yet run)
+
+- Decision 109 gets "Batch 7 is built, and not run": 24 tasks we wrote in JavaScript and Python, judged by tests and git, proved without a model, and a real-model run that starts only when asked for by name. Two owner items (the yes for a run; our own tasks instead of real repositories). Nothing changes in this repo's code.
+
+### 22 Dec 2026 · Docs: decision 109, batch 6 as built, and the split view's look
+
+- `docs/notes/design.md` §5 gets "Split view": one to four chats side by side, the pane header, the active pane's gradient line, the borders, the drop outline. Decision 109 gets "Batch 6 is built". Two owner items (try it; when to run the benchmark). Nothing changes in this repo's code.
+
+### 22 Dec 2026 · Docs: decision 109, batch 5 as built
+
+- Agents working together, written into decision 109 as built in titan117-desktop: 5 at once, a group asked about first with one budget, a git worktree and branch per coding part merged after the user's yes, conflicts shown, and a board with two tools. Three owner items. Nothing changes in this repo's code.
+
+### 22 Dec 2026 · Docs: decision 109, batch 4 as built
+
+- Undo for a coding job, written into decision 109 as built in titan117-desktop: copies kept in the app's data folder (not in the project's git), only the last job in a project, only the files it changed, the user's own click. Two owner items (try it; confirm where copies are kept). Nothing changes in this repo's code.
+
+### 22 Dec 2026 · Docs: decision 109, batch 3 as built
+
+- Language servers for the coding engine, written into decision 109 as built in titan117-desktop: OpenCode's own 38 stay off (they would get its password and the task's token, and its TypeScript server installs from npm); ours are found on the laptop or in the project, started without those values, and asked about like a command. One new choice for the owner (download `typescript-language-server` ourselves) and one item to try. Nothing changes in this repo's code.
+
 ### 22 Dec 2026 · Docs: decision 109, batch 2 as built
 
 - Our tools inside a coding job, written into decision 109 as built in titan117-desktop: six tools of ours (the web, a question, a skill, the connected services), each one the agent's own tool through the permission layer; OpenCode's own stay off. One more item for the owner to try. Nothing changes in this repo's code.
