@@ -32,6 +32,12 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 22 Dec 2026 · Docs: decision 108, a plan for who wrote each reply and for visuals in the chat
+
+- New decision §108 (**a plan, to be confirmed, nothing built**): every message keeps its agent, so a chat can show several faces; a reply made of typed parts drawn by our own components; a free `ask_user` question card; no agent HTML and no fetched pictures in the chat; three stages. Channels with several agents in one thread are left for their own decision.
+- Owner checklist: a new section with §108, four choices, channels, and the chat decisions of 19 Dec 2026 that still have no row.
+- Written from a read of the desktop's chat code; the app wasn't run, and how the web app draws a chat wasn't read.
+
 ### 22 Dec 2026 · Docs: decision 105 as built, with the numbers after
 
 - §105 items 4, 7, 9, 10, 11 and 12 now say what was built in the desktop app; new item 13 (several steps in one reply) and item 14 (the benchmark after: 15 of 15 right, the five tasks 2.8–8.7 s where they took 5.6–49.4 s).
