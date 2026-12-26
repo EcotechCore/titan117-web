@@ -32,6 +32,12 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 26 Dec 2026 · Docs: decision 111, batch 6, the benchmark's harness as built (no paid run)
+
+- `docs/notes/decisions.md` §111 has "Batch 6, the harness as built": the four jobs, how a run is judged, the free dry run and the spending stops.
+- `docs/owner-checklist.md`: say yes to the paid run with a model and a limit; decide whether the script's approval asks when the questions are off.
+- Copied to `titan117-desktop` and `titan117-pop` with `python scripts/sync-docs.py`.
+
 ### 25 Dec 2026 · Docs: decision 111, batch 5 as built (page parts, pictures that fill and move, transitions)
 
 - `docs/notes/decisions.md` §111 has "Batch 5 as built": the `page_capture` tool and its permissions, `fill` and `focus` on picture scenes, five transitions drawn by us, and what was left out.
