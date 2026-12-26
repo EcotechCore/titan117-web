@@ -32,6 +32,11 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 26 Dec 2026 · The credits proxy sells a natural voice (decisions §112.3)
+
+- `apps/web/app/api/v1/audio/speech/route.ts`: forwards OpenRouter's speech call, sets the price aside first (`quoteSpeech`, the four voices we tried), sends the sound back at once and charges afterwards from the generation's recorded cost; a cost that never appears is charged at the price set aside. Nothing stored or logged.
+- Checked: typecheck clean (after rebuilding the shared package), 34 tests pass (4 new). Not run against Convex and OpenRouter.
+
 ### 26 Dec 2026 · Docs: the Video maker works the way HyperFrames does (decisions §112)
 
 - New decision §112 with nine batches (the first two built in the desktop repo), on the owner's ask.

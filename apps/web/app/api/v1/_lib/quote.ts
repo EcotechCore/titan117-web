@@ -266,6 +266,35 @@ export function quoteImage(body: Body, endpoints: ImageEndpoint[] | undefined): 
   return { quote: oneOff(Math.max(...each) * 1.25), send: () => send };
 }
 
+/**
+ * Speech through credits (decisions §112.3). OpenRouter's pages give no price list for speech
+ * models, so only the voices we tried with real calls on 26 Dec 2026 are sold, at the price
+ * each call came to (dollars a character read); anything else has no known price.
+ */
+export const SPEECH_USD_PER_CHARACTER: Record<string, number> = {
+  "elevenlabs/eleven-v4": 0.00008,
+  "elevenlabs/eleven-flash-v2.5": 0.00004,
+  "minimax/speech-2.8-hd": 0.0001,
+  "x-ai/grok-voice-tts-1.0": 0.000015,
+};
+export const MAX_SPEECH_CHARACTERS = 2_000;
+
+export function quoteSpeech(body: Body): { quote: Quote; send(): Body } {
+  const price = SPEECH_USD_PER_CHARACTER[String(body.model)];
+  if (!price) throw new QuoteError("That voice has no known price, so it isn't available through credits.");
+  const input = typeof body.input === "string" ? body.input : "";
+  if (!input.trim()) throw new QuoteError("Nothing to read aloud.");
+  if (input.length > MAX_SPEECH_CHARACTERS)
+    throw new QuoteError(`A voice reads at most ${MAX_SPEECH_CHARACTERS} characters at a time.`);
+  if (typeof body.voice !== "string" || !/^[\w .:-]{1,80}$/.test(body.voice)) throw new QuoteError("Name the voice.");
+  if (body.response_format !== undefined && body.response_format !== "pcm" && body.response_format !== "mp3")
+    throw new QuoteError("Sound comes as pcm or mp3.");
+  // No voice cloning, no stored address, no stream of events: one answer with the sound inside.
+  const send = pick(body, ["model", "input", "voice", "response_format", "timestamp_granularities", "speed"]);
+  // A quarter more than the price we saw, in case it has gone up; what it really cost is charged.
+  return { quote: oneOff(input.length * price * 1.25), send: () => send };
+}
+
 export interface VideoModel {
   id: string;
   pricing_skus?: Record<string, string> | null;
