@@ -32,6 +32,11 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 26 Dec 2026 · Docs: ready parts, our own timeline, the review and matched cuts are built (decisions §112, batches 4 to 7)
+
+- `docs/notes/decisions.md` §112: what each of batches 4 to 7 came to as built in the desktop app. `docs/owner-checklist.md`: a paid run of the new Video maker, a look at the parts, and the Bold look's Push.
+- Nothing in this repo's code changed.
+
 ### 26 Dec 2026 · The credits proxy sells a natural voice (decisions §112.3)
 
 - `apps/web/app/api/v1/audio/speech/route.ts`: forwards OpenRouter's speech call, sets the price aside first (`quoteSpeech`, the four voices we tried), sends the sound back at once and charges afterwards from the generation's recorded cost; a cost that never appears is charged at the price set aside. Nothing stored or logged.
