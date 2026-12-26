@@ -32,6 +32,18 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 26 Dec 2026 · Docs: decision 111, batch 6, the benchmark's harness as built (no paid run)
+
+- `docs/notes/decisions.md` §111 has "Batch 6, the harness as built": the four jobs, how a run is judged, the free dry run and the spending stops.
+- `docs/owner-checklist.md`: say yes to the paid run with a model and a limit; decide whether the script's approval asks when the questions are off.
+- Copied to `titan117-desktop` and `titan117-pop` with `python scripts/sync-docs.py`.
+
+### 25 Dec 2026 · Docs: decision 111, batch 5 as built (page parts, pictures that fill and move, transitions)
+
+- `docs/notes/decisions.md` §111 has "Batch 5 as built": the `page_capture` tool and its permissions, `fill` and `focus` on picture scenes, five transitions drawn by us, and what was left out.
+- `docs/owner-checklist.md`: try it with a real model; confirm our own transitions.
+- Copied to `titan117-desktop` and `titan117-pop` with `python scripts/sync-docs.py`.
+
 ### 23 Dec 2026 · Docs: decision 109, batch 7 as built (the coding benchmark, not yet run)
 
 - Decision 109 gets "Batch 7 is built, and not run": 24 tasks we wrote in JavaScript and Python, judged by tests and git, proved without a model, and a real-model run that starts only when asked for by name. Two owner items (the yes for a run; our own tasks instead of real repositories). Nothing changes in this repo's code.
