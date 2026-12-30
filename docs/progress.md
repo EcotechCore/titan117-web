@@ -32,6 +32,29 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 26 Dec 2026 · Docs: ready parts, our own timeline, the review and matched cuts are built (decisions §112, batches 4 to 7)
+
+- `docs/notes/decisions.md` §112: what each of batches 4 to 7 came to as built in the desktop app. `docs/owner-checklist.md`: a paid run of the new Video maker, a look at the parts, and the Bold look's Push.
+- Nothing in this repo's code changed.
+
+### 26 Dec 2026 · The credits proxy sells a natural voice (decisions §112.3)
+
+- `apps/web/app/api/v1/audio/speech/route.ts`: forwards OpenRouter's speech call, sets the price aside first (`quoteSpeech`, the four voices we tried), sends the sound back at once and charges afterwards from the generation's recorded cost; a cost that never appears is charged at the price set aside. Nothing stored or logged.
+- Checked: typecheck clean (after rebuilding the shared package), 34 tests pass (4 new). Not run against Convex and OpenRouter.
+
+### 26 Dec 2026 · Docs: the Video maker works the way HyperFrames does (decisions §112)
+
+- New decision §112 with nine batches (the first two built in the desktop repo), on the owner's ask.
+- `docs/notes/external-services.md`: OpenRouter's speech endpoint, read on 26 Dec 2026, and what its pages don't state.
+- `docs/owner-checklist.md`: the plan to confirm, a paid voice test to allow, the voice's default, GSAP, music, the Video maker's model.
+
+### 26 Dec 2026 · Docs: decision 111, batch 6, the first paid run of the video benchmark
+
+- `docs/notes/decisions.md` §111 has "Batch 6, the first paid run": what two models proved, what they did not, an engine fault and a rough score.
+- `docs/owner-checklist.md`: the paid run is ticked; watch the videos with sound; decide how many questions one video may ask.
+- §111 also has "After the first paid run": what was fixed in the engine and in the Video maker's instructions, with no second paid run.
+- Copied to `titan117-desktop` and `titan117-pop` with `python scripts/sync-docs.py`.
+
 ### 26 Dec 2026 · Docs: decision 111, batch 6, the benchmark's harness as built (no paid run)
 
 - `docs/notes/decisions.md` §111 has "Batch 6, the harness as built": the four jobs, how a run is judged, the free dry run and the spending stops.

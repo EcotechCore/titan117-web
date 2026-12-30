@@ -1,7 +1,17 @@
 // What a call may cost at most is known before it starts (decisions §71).
 import { describe, expect, it } from "vitest";
 
-import { IMAGE_TOKENS, quoteChat, QuoteError, quoteImage, quoteVideo, type ChatModel } from "./quote";
+import {
+  IMAGE_TOKENS,
+  MAX_SPEECH_CHARACTERS,
+  quoteChat,
+  QuoteError,
+  quoteImage,
+  quoteSpeech,
+  quoteVideo,
+  SPEECH_USD_PER_CHARACTER,
+  type ChatModel,
+} from "./quote";
 
 const opus: ChatModel = {
   id: "anthropic/claude-opus-5.5",
@@ -196,5 +206,34 @@ describe("video", () => {
       model: "google/veo-3.1",
       prompt: "p",
     });
+  });
+});
+
+describe("speech (decisions §112.3)", () => {
+  const body = { model: "elevenlabs/eleven-v4", input: "Your AI team. On your own laptop.", voice: "brian", response_format: "pcm", timestamp_granularities: ["word"] };
+
+  it("sets aside a quarter more than the price of the characters read", () => {
+    const { quote, send } = quoteSpeech(body);
+    expect(quote.fixedUsd).toBeCloseTo(33 * 0.00008 * 1.25, 8);
+    expect(quote.sureUsd).toBe(quote.fixedUsd);
+    expect(send()).toEqual(body);
+  });
+
+  it("sends only what a voice needs", () => {
+    const sent = quoteSpeech({ ...body, input_references: ["a clip"], output_delivery: "url", stream_format: "sse", provider: { zdr: false } }).send();
+    expect(Object.keys(sent).sort()).toEqual(["input", "model", "response_format", "timestamp_granularities", "voice"]);
+  });
+
+  it("refuses a voice with no known price, no words, too many words, and other sound formats", () => {
+    expect(() => quoteSpeech({ ...body, model: "inworld/inworld-tts-2" })).toThrow(/no known price/);
+    expect(() => quoteSpeech({ ...body, input: "  " })).toThrow(/Nothing to read/);
+    expect(() => quoteSpeech({ ...body, input: "a".repeat(MAX_SPEECH_CHARACTERS + 1) })).toThrow(/at most 2000/);
+    expect(() => quoteSpeech({ ...body, voice: undefined })).toThrow(/Name the voice/);
+    expect(() => quoteSpeech({ ...body, response_format: "wav" })).toThrow(/pcm or mp3/);
+  });
+
+  it("prices every voice we sell", () => {
+    for (const price of Object.values(SPEECH_USD_PER_CHARACTER)) expect(price).toBeGreaterThan(0);
+    expect(Object.keys(SPEECH_USD_PER_CHARACTER)).toContain("elevenlabs/eleven-v4");
   });
 });
