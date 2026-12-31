@@ -32,6 +32,11 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 31 Dec 2026 · Docs: Picture and Code in the video editor (decisions §118, batch 2)
+
+- `docs/notes/decisions.md` §118: batch 2 as built in the desktop app. Picture and Code; Apply runs the sandbox check and the scene check.
+- Nothing in this repo's code changed.
+
 ### 31 Dec 2026 · Docs: a designed scene's HTML has no size cap; the Video maker plan is remade (decisions §118)
 
 - `docs/notes/decisions.md` §118: the owner's word to remove the 60 KB limit, with no limit, and to remake the plan. The cap is gone in the desktop app. The remade plan: HTML as the film, Picture and Code in the editor, rewrite of only a selection, a cheap draft then a director pass. Choices to be confirmed.
