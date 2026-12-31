@@ -32,6 +32,11 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 31 Dec 2026 · Docs: the editor was tried in the running desktop app (decisions §118)
+
+- Picture, Code, Apply, the inner timeline and a click on a heading were seen in the desktop app. No paid model run.
+- Nothing in this repo's code changed.
+
 ### 31 Dec 2026 · Docs: optional design pass that asks first (decisions §118, batch 9)
 
 - `docs/notes/decisions.md` §118: batch 9 as built. Owner checklist: try the editor.
