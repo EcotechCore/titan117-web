@@ -32,6 +32,11 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 31 Dec 2026 · Docs: a ready part is a starting file the agent may edit (decisions §118, batch 5)
+
+- `docs/notes/decisions.md` §118: batch 5 as built.
+- Nothing in this repo's code changed.
+
 ### 31 Dec 2026 · Docs: the planner leaves out the layouts the frames still shipped (decisions §118, batch 4)
 
 - `docs/notes/decisions.md` §118: batch 4 as built.
