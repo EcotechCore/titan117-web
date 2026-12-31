@@ -32,6 +32,11 @@ Where the build stands against the phases in the [roadmap](01-launch-roadmap-v1.
 
 Each entry: date, phase, what was done, and anything left open. One entry per piece of work, not per commit.
 
+### 31 Dec 2026 · Docs: full-size preview, click a piece, inner timeline (decisions §118, batch 8)
+
+- `docs/notes/decisions.md` §118: batch 8 as built.
+- Nothing in this repo's code changed.
+
 ### 31 Dec 2026 · Docs: OFL fonts and a rebuilt product piece (decisions §118, batch 7)
 
 - `docs/notes/decisions.md` §118: batch 7 as built. OFL fonts are a named exception for shipped video faces.
